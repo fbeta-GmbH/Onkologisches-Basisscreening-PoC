@@ -42,7 +42,7 @@ services:
       KONNEKTOR_CERT_PW: ${KONNEKTOR_CERT_PW:-0000}
       KONNEKTOR_KEY_PW: ${KONNEKTOR_KEY_PW:-0000}
     volumes:
-      - ./epa3-service/config:/opt/epa3/app/config:ro
+      - ./epa3-service/config:/opt/epa3/config:ro
       - ./epa3-service/data:/opt/epa3/app/data
 # /opt/epa3/config/KVS_Client_172.026.002.093.p12
   backend:

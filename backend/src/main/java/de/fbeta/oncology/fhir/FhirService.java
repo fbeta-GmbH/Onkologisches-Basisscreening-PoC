@@ -36,9 +36,19 @@ public class FhirService {
   }
 
   public List<PatientSummaryDto> searchPatients(String query) {
-    Bundle bundle = client.search().forResource(Patient.class)
-        .where(Patient.NAME.matches().value(query == null ? "" : query))
-        .returnBundle(Bundle.class).execute();
+    Bundle bundle;
+    if (query == null || query.isBlank()) {
+      bundle = client.search()
+          .forResource(Patient.class)
+          .returnBundle(Bundle.class)
+          .execute();
+    } else {
+      bundle = client.search()
+          .forResource(Patient.class)
+          .where(Patient.NAME.matches().value(query.trim()))
+          .returnBundle(Bundle.class)
+          .execute();
+    }
     List<PatientSummaryDto> result = new ArrayList<>();
     for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
       if (entry.getResource() instanceof Patient p) result.add(toPatientSummary(p));

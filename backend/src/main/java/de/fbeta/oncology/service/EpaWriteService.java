@@ -13,11 +13,13 @@ import de.fbeta.oncology.model.ScreeningSessionStatus;
 import org.hl7.fhir.r4.model.QuestionnaireResponse;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.io.IOException;
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.ZoneOffset;
@@ -99,23 +101,26 @@ public class EpaWriteService {
         Base64.getEncoder().encodeToString(xml.getBytes(StandardCharsets.UTF_8))
     );
 
+    String serviceBaseUrl = stripTrailingSlash(epa.getServiceBaseUrl());
+    String writePath = normalizePath(epa.getWriteDocumentPath());
+
     String requestJson;
     try {
       requestJson = objectMapper.writeValueAsString(request);
     } catch (JsonProcessingException e) {
-      throw ApiException.validation("Could not serialize ePA document request: " + e.getMessage());
+      throw ApiException.validation("Could not serialize ePA document request");
     }
 
     RestClient restClient = RestClient.builder()
-        .baseUrl(stripTrailingSlash(epa.getServiceBaseUrl()))
+        .baseUrl(serviceBaseUrl)
+        .requestFactory(new JdkClientHttpRequestFactory(
+            HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
+        ))
         .build();
 
     try {
-      System.out.println("EPA DEBUG REQUEST JSON LENGTH = " + requestJson.length());
-      System.out.println("EPA DEBUG REQUEST JSON = " + requestJson);
-      System.out.println("EPA DEBUG URL = " + stripTrailingSlash(epa.getServiceBaseUrl()) + normalizePath(epa.getWriteDocumentPath()));
       restClient.post()
-          .uri(normalizePath(epa.getWriteDocumentPath()))
+          .uri(writePath)
           .contentType(MediaType.APPLICATION_JSON)
           .accept(MediaType.APPLICATION_JSON)
           .body(requestJson)
@@ -129,11 +134,11 @@ public class EpaWriteService {
             }
 
             String message = "ePA service returned HTTP " + res.getStatusCode().value();
-            if (body != null && !body.isBlank()) {
+            if (!body.isBlank()) {
               message += ": " + body;
             }
 
-            throw ApiException.validation(message);
+            throw ApiException.upstream(message);
           })
           .toBodilessEntity();
 
@@ -143,11 +148,13 @@ public class EpaWriteService {
           documentEntryUuid,
           session.getQuestionnaireResponseFhirId()
       );
-    } catch (ApiException e) {
-      throw e;
     } catch (RestClientException e) {
-      throw ApiException.validation(
-          "Could not write QuestionnaireResponse to ePA service: " + e.getMessage()
+      throw ApiException.upstream(
+          "Could not reach ePA service at "
+              + serviceBaseUrl
+              + writePath
+              + ": "
+              + rootCauseMessage(e)
       );
     }
   }
@@ -175,5 +182,16 @@ public class EpaWriteService {
       return "/documents";
     }
     return value.startsWith("/") ? value : "/" + value;
+  }
+
+  private static String rootCauseMessage(Throwable throwable) {
+    Throwable current = throwable;
+    while (current.getCause() != null && current.getCause() != current) {
+      current = current.getCause();
+    }
+    if (current.getMessage() != null && !current.getMessage().isBlank()) {
+      return current.getMessage();
+    }
+    return current.getClass().getSimpleName();
   }
 }

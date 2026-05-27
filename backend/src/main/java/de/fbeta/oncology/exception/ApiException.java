@@ -19,4 +19,5 @@ public class ApiException extends RuntimeException {
   public static ApiException notFound(String message) { return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", message); }
   public static ApiException alreadySubmitted(String message) { return new ApiException(HttpStatus.CONFLICT, "ALREADY_SUBMITTED", message); }
   public static ApiException tokenExpired(String message) { return new ApiException(HttpStatus.GONE, "TOKEN_EXPIRED", message); }
+  public static ApiException upstream(String message) { return new ApiException(HttpStatus.BAD_GATEWAY, "UPSTREAM_ERROR", message); }
 }
