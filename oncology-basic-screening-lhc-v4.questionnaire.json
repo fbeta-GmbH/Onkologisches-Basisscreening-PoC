@@ -1,0 +1,964 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "oncology-basic-screening-lhc-v4",
+  "url": "https://example.org/fhir/Questionnaire/oncology-basic-screening-lhc-v4",
+  "version": "1.0.0",
+  "name": "OncologyBasicScreeningLhc",
+  "title": "Onkologisches Basis-Screening",
+  "status": "active",
+  "experimental": true,
+  "date": "2026-05-27",
+  "publisher": "Workshop Onkologisches Basis-Screening",
+  "subjectType": [
+    "Patient"
+  ],
+  "item": [
+    {
+      "linkId": "nrs2002",
+      "text": "Nutrition Risk Screening 2002",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "nrs2002-initial-bmi-below-205",
+          "text": "Ist der BMI kleiner als 20,5?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "nrs2002-initial-weight-loss-last-3-months",
+          "text": "Hat der Patient innerhalb der letzten 3 Monate Gewicht verloren?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "nrs2002-initial-reduced-intake-last-week",
+          "text": "Hatte der Patient in der letzten Woche eine reduzierte Nahrungsaufnahme?",
+          "type": "boolean"
+        },
+        {
+          "linkId": "nrs2002-initial-severely-ill",
+          "text": "Ist der Patient schwer krank, z. B. intensivpflichtig?",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "linkId": "midos2",
+      "text": "MIDOS²",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "midos2-symptoms",
+          "text": "Beschwerden heute",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "midos2-symptom-pain",
+              "text": "Schmerz",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-nausea",
+              "text": "Übelkeit",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-vomiting",
+              "text": "Erbrechen",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-dyspnea",
+              "text": "Luftnot",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-constipation",
+              "text": "Verstopfung",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-weakness",
+              "text": "Schwäche",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-loss-of-appetite",
+              "text": "Appetitmangel",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-tiredness",
+              "text": "Müdigkeit",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-depression",
+              "text": "Depressivität",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-anxiety",
+              "text": "Angst",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-other-1",
+              "text": "Andere Beschwerde",
+              "type": "string"
+            },
+            {
+              "linkId": "midos2-symptom-other-1-severity",
+              "text": "Ausprägung der anderen Beschwerde",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "midos2-symptom-other-2",
+              "text": "Weitere andere Beschwerde",
+              "type": "string"
+            },
+            {
+              "linkId": "midos2-symptom-other-2-severity",
+              "text": "Ausprägung der weiteren anderen Beschwerde",
+              "type": "choice",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "0",
+                    "display": "keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "1",
+                    "display": "leichte"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "2",
+                    "display": "mittlere"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/fhir/CodeSystem/midos2-symptom-severity",
+                    "code": "3",
+                    "display": "starke"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "midos2-general-condition",
+          "text": "Befinden heute",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-general-condition",
+                "code": "0",
+                "display": "sehr schlecht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-general-condition",
+                "code": "1",
+                "display": "schlecht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-general-condition",
+                "code": "2",
+                "display": "mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-general-condition",
+                "code": "3",
+                "display": "gut"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-general-condition",
+                "code": "4",
+                "display": "sehr gut"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos2-self-assessment-not-possible-reason",
+          "text": "Selbsterfassung nicht möglich wegen",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-self-assessment-reason",
+                "code": "language",
+                "display": "Sprachprobleme"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-self-assessment-reason",
+                "code": "weakness",
+                "display": "Schwäche"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-self-assessment-reason",
+                "code": "cognitive",
+                "display": "kognitive Störungen"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/midos2-self-assessment-reason",
+                "code": "refused",
+                "display": "Patient lehnt ab"
+              }
+            }
+          ],
+          "repeats": true
+        }
+      ]
+    },
+    {
+      "linkId": "distress-thermometer",
+      "text": "Distress Thermometer",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "distress-thermometer-score",
+          "text": "Wie stark war Ihre Belastung in der vergangenen Woche einschließlich heute?",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "0",
+                "display": "0 - keine Belastung"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "1",
+                "display": "1"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "2",
+                "display": "2"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "3",
+                "display": "3"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "4",
+                "display": "4"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "5",
+                "display": "5"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "6",
+                "display": "6"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "7",
+                "display": "7"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "8",
+                "display": "8"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "9",
+                "display": "9"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://example.org/fhir/CodeSystem/distress-thermometer-score",
+                "code": "10",
+                "display": "10 - extreme Belastung"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "distress-thermometer-problem-list",
+          "text": "Problemliste: Bitte geben Sie an, ob eines der folgenden Probleme in der vergangenen Woche einschließlich heute ein Problem für Sie war.",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "distress-thermometer-practical-problems",
+              "text": "Praktische Probleme",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "distress-problem-child-care",
+                  "text": "Kinderbetreuung",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-housing",
+                  "text": "Wohnen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-insurance-financial",
+                  "text": "Versicherung / Finanzen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-transportation",
+                  "text": "Transport",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-work-school",
+                  "text": "Arbeit / Schule",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-treatment-decisions",
+                  "text": "Therapieentscheidungen",
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "linkId": "distress-thermometer-family-problems",
+              "text": "Familiäre Probleme",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "distress-problem-dealing-with-children",
+                  "text": "Umgang mit Kindern",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-dealing-with-partner",
+                  "text": "Umgang mit Partner / Partnerin",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-ability-to-have-children",
+                  "text": "Fähigkeit, Kinder zu bekommen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-family-health-issues",
+                  "text": "Gesundheitliche Probleme in der Familie",
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "linkId": "distress-thermometer-emotional-problems",
+              "text": "Emotionale Probleme",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "distress-problem-depression",
+                  "text": "Depression",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-fears",
+                  "text": "Ängste",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-nervousness",
+                  "text": "Nervosität",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-sadness",
+                  "text": "Traurigkeit",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-worry",
+                  "text": "Sorgen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-loss-of-interest",
+                  "text": "Interessenverlust an üblichen Aktivitäten",
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "linkId": "distress-problem-spiritual-religious-concerns",
+              "text": "Spirituelle / religiöse Anliegen",
+              "type": "boolean"
+            },
+            {
+              "linkId": "distress-thermometer-physical-problems",
+              "text": "Körperliche Probleme",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "distress-problem-appearance",
+                  "text": "Aussehen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-bathing-dressing",
+                  "text": "Waschen / Anziehen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-breathing",
+                  "text": "Atmung",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-change-in-urination",
+                  "text": "Veränderung beim Wasserlassen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-constipation",
+                  "text": "Verstopfung",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-diarrhea",
+                  "text": "Durchfall",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-eating",
+                  "text": "Essen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-fatigue",
+                  "text": "Fatigue / Erschöpfung",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-feeling-swollen",
+                  "text": "Gefühl von Schwellung",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-fevers",
+                  "text": "Fieber",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-getting-around",
+                  "text": "Fortbewegung",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-indigestion",
+                  "text": "Verdauungsbeschwerden",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-memory-concentration",
+                  "text": "Gedächtnis / Konzentration",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-mouth-sores",
+                  "text": "Wunde Stellen im Mund",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-nausea",
+                  "text": "Übelkeit",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-nose-dry-congested",
+                  "text": "Trockene / verstopfte Nase",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-pain",
+                  "text": "Schmerzen",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-sexual",
+                  "text": "Sexualität",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-skin-dry-itchy",
+                  "text": "Trockene / juckende Haut",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-sleep",
+                  "text": "Schlaf",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-substance-abuse",
+                  "text": "Substanzmissbrauch",
+                  "type": "boolean"
+                },
+                {
+                  "linkId": "distress-problem-tingling-hands-feet",
+                  "text": "Kribbeln in Händen / Füßen",
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "linkId": "distress-problem-other",
+              "text": "Andere Probleme",
+              "type": "text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "supportive-care-needs",
+      "text": "Beratungsbedarf / unterstützende Angebote",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "supportive-care-psychological-counseling",
+          "text": "Psychologische Beratung",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-nutrition-counseling",
+          "text": "Ernährungsberatung",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-hospice-palliative-care",
+          "text": "Beratung zu den Möglichkeiten der Hospiz- und Palliativversorgung",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-complementary-medicine",
+          "text": "Beratung zu Komplementärmedizin, z. B. Naturheilverfahren, Entspannungsverfahren und ähnliches",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-rehabilitation-transport-disability",
+          "text": "Rehabilitation, Fahrtkosten oder Schwerbehindertenausweis",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-advance-directive-power-of-attorney",
+          "text": "Patientenverfügung, Vorsorgevollmacht",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-work-economic-financial-situation",
+          "text": "Berufliche / wirtschaftliche / finanzielle Situation",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-sport-exercise",
+          "text": "Sport und Bewegung",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-sexuality-partnership",
+          "text": "Sexualität, Partnerschaft",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-fertility",
+          "text": "Kinderwunsch",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-care-of-relatives-children",
+          "text": "Versorgung von Angehörigen / Kindern",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-home-care-nursing",
+          "text": "Häusliche Versorgung / Pflegeleistungen",
+          "type": "boolean"
+        },
+        {
+          "linkId": "supportive-care-other-request",
+          "text": "Sonstiger Beratungswunsch",
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}

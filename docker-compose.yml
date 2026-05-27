@@ -1,0 +1,79 @@
+services:
+  hapi-fhir-server:
+    image: hapiproject/hapi:latest
+    container_name: hapi-fhir-server
+    ports:
+      - "8081:8080"
+    environment:
+      hapi.fhir.fhir_version: R4
+      hapi.fhir.allow_external_references: true
+
+  epa3-service:
+    profiles:
+      - epa
+    build:
+      context: ./epa3-service
+    container_name: epa3-service
+    ports:
+      - "8095:8095"
+    environment:
+      EPA_P12_FILE: ${EPA_P12_FILE:-/opt/epa3/config/KVS_Client_172.026.002.093.p12}
+      EPA_P12_PASSWORD: ${EPA_P12_PASSWORD:-}
+      EPA_CERT_FILE: ${EPA_CERT_FILE:-/opt/epa3/app/data/cert.p12}
+      EPA_KEY_FILE: ${EPA_KEY_FILE:-/opt/epa3/app/data/key.p12}
+
+      EPA_ENVIRONMENT: ${EPA_ENVIRONMENT:-RT}
+      DEFAULT_EPA_PROVIDER_ID: ${DEFAULT_EPA_PROVIDER_ID:-2}
+      USER_AGENT: ${USER_AGENT:-oncology-screening/0.1.0}
+      KONNEKTOR_URL: ${KONNEKTOR_URL:-https://konnektor.ru.tiaas.rise-ti.de}
+      DIGA_NAME: ${DIGA_NAME:-Onkologisches Basisscreening}
+      DIGA_MANUFACTURER: ${DIGA_MANUFACTURER:-}
+      SW_ADDITION_1: ${SW_ADDITION_1:-}
+      SW_ADDITION_2: ${SW_ADDITION_2:-}
+      SW_ADDITION_3: ${SW_ADDITION_3:-}
+      AUTHOR: ${AUTHOR:-}
+      MANDANT_ID: ${MANDANT_ID:-}
+      CLIENT_SYSTEM_ID: ${CLIENT_SYSTEM_ID:-}
+      WORKPLACE_ID: ${WORKPLACE_ID:-}
+      USER_ID: ${USER_ID:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      RECORD_PROVIDER_1: ${RECORD_PROVIDER_1:-IBM}
+      RECORD_PROVIDER_2: ${RECORD_PROVIDER_2:-Bitmarck Technik}
+      KONNEKTOR_CERT_PW: ${KONNEKTOR_CERT_PW:-0000}
+      KONNEKTOR_KEY_PW: ${KONNEKTOR_KEY_PW:-0000}
+    volumes:
+      - ./epa3-service/config:/opt/epa3/app/config:ro
+      - ./epa3-service/data:/opt/epa3/app/data
+# /opt/epa3/config/KVS_Client_172.026.002.093.p12
+  backend:
+    build:
+      context: ./backend
+    container_name: oncology-screening-backend
+    ports:
+      - "8080:8080"
+    environment:
+      FHIR_SERVER_BASE_URL: http://hapi-fhir-server:8080/fhir
+      APP_PUBLIC_FRONTEND_URL: ${APP_PUBLIC_FRONTEND_URL:-http://localhost:5173}
+      APP_TOKEN_TTL_MINUTES: ${APP_TOKEN_TTL_MINUTES:-120}
+      APP_SEED_ON_STARTUP: ${APP_SEED_ON_STARTUP:-false}
+      EPA_ENABLED: ${EPA_ENABLED:-false}
+      EPA_SERVICE_BASE_URL: ${EPA_SERVICE_BASE_URL:-}
+      EPA_WRITE_DOCUMENT_PATH: ${EPA_WRITE_DOCUMENT_PATH:-/documents}
+      EPA_INSURANT_ID: ${EPA_INSURANT_ID:-}
+      EPA_DOCUMENT_TITLE_PREFIX: ${EPA_DOCUMENT_TITLE_PREFIX:-Onkologisches Basisscreening QuestionnaireResponse}
+    depends_on:
+      - hapi-fhir-server
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: oncology-screening-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api}
+      VITE_FHIR_BASE_URL: ${VITE_FHIR_BASE_URL:-http://localhost:8081/fhir}
+      VITE_ISIK_FORM_MODE: ${VITE_ISIK_FORM_MODE:-iframe}
+      VITE_ISIK_FORM_BASE_URL: ${VITE_ISIK_FORM_BASE_URL:-http://localhost:5174}
+    depends_on:
+      - backend
