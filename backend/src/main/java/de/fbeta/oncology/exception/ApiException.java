@@ -20,4 +20,6 @@ public class ApiException extends RuntimeException {
   public static ApiException alreadySubmitted(String message) { return new ApiException(HttpStatus.CONFLICT, "ALREADY_SUBMITTED", message); }
   public static ApiException tokenExpired(String message) { return new ApiException(HttpStatus.GONE, "TOKEN_EXPIRED", message); }
   public static ApiException upstream(String message) { return new ApiException(HttpStatus.BAD_GATEWAY, "UPSTREAM_ERROR", message); }
+  public static ApiException forbidden(String message) { return new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", message); }
+  public static ApiException disabled(String message) { return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "FEATURE_DISABLED", message); }
 }

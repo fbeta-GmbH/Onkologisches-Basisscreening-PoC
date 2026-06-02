@@ -193,6 +193,60 @@ public class FhirService {
     MethodOutcome outcome = client.create().resource(encounter).execute();
     return "Encounter/" + outcome.getId().getIdPart();
   }
+  public MethodOutcome upsertPatientByIdentifier(Patient patient, String system, String value) {
+    if (system == null || system.isBlank() || value == null || value.isBlank()) {
+      throw ApiException.validation("Patient identifier system and value are required");
+    }
+    patient.setId((String) null);
+    return client.update()
+        .resource(patient)
+        .conditional()
+        .where(Patient.IDENTIFIER.exactly().systemAndIdentifier(system, value))
+        .execute();
+  }
+
+  public MethodOutcome upsertEncounterByIdentifier(Encounter encounter, String system, String value) {
+    if (system == null || system.isBlank() || value == null || value.isBlank()) {
+      throw ApiException.validation("Encounter identifier system and value are required");
+    }
+    encounter.setId((String) null);
+    return client.update()
+        .resource(encounter)
+        .conditional()
+        .where(Encounter.IDENTIFIER.exactly().systemAndIdentifier(system, value))
+        .execute();
+  }
+
+  public String findPatientReferenceByIdentifier(String system, String value) {
+    Bundle bundle = client.search()
+        .forResource(Patient.class)
+        .where(Patient.IDENTIFIER.exactly().systemAndIdentifier(system, value))
+        .count(1)
+        .returnBundle(Bundle.class)
+        .execute();
+    for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
+      if (entry.getResource() instanceof Patient patient) {
+        return toReference(patient);
+      }
+    }
+    throw ApiException.notFound("Patient not found for identifier: " + system + "|" + value);
+  }
+
+  public String findEncounterReferenceByIdentifier(String system, String value) {
+    Bundle bundle = client.search()
+        .forResource(Encounter.class)
+        .where(Encounter.IDENTIFIER.exactly().systemAndIdentifier(system, value))
+        .count(1)
+        .returnBundle(Bundle.class)
+        .execute();
+    for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
+      if (entry.getResource() instanceof Encounter encounter) {
+        return toReference(encounter);
+      }
+    }
+    throw ApiException.notFound("Encounter not found for identifier: " + system + "|" + value);
+  }
+
 
   public String createQuestionnaire(Questionnaire questionnaire) {
     MethodOutcome outcome = client.create().resource(questionnaire).execute();

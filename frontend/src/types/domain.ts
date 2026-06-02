@@ -121,3 +121,16 @@ export interface EpaWriteResponse {
   documentEntryUuid: string;
   questionnaireResponseFhirId: string;
 }
+
+export interface IsikDocumentPublishResponse {
+  status: string;
+  message: string;
+  documentReferenceId: string;
+  questionnaireResponseFhirId: string;
+  documentServerBaseUrl: string;
+}
+
+export interface AppFeatureConfig {
+  isikDocumentExchangeEnabled: boolean;
+  mirthIntegrationEnabled: boolean;
+}

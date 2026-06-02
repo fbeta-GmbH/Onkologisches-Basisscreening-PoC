@@ -57,15 +57,43 @@ export function LFormsRenderer({ questionnaire, onSubmit, submitting, onAlreadyS
       setError(null);
       try {
         await loadLForms('42.0.0');
+
         if (cancelled || !containerRef.current) return;
+
         containerRef.current.innerHTML = '';
-        await window.LForms.Util.addFormToPage(questionnaire, containerRef.current, {
-          fhirVersion: 'R4',
+
+        const lforms = window.LForms as typeof window.LForms & {
+          setLanguage?: (language: string) => void;
+          i18n?: Record<string, Record<string, string>>;
+          Util: typeof window.LForms.Util & {
+            convertFHIRQuestionnaireToLForms?: (
+              questionnaire: unknown,
+              fhirVersion: string
+            ) => unknown;
+          };
+        };
+
+        if (lforms.setLanguage) {
+          lforms.setLanguage('de');
+        }
+
+        if (lforms.i18n?.de) {
+          Object.assign(lforms.i18n.de, {
+            'must be a decimal number.': 'muss eine Dezimalzahl sein.',
+          });
+        }
+
+        const lformsQuestionnaire = lforms.Util.convertFHIRQuestionnaireToLForms
+          ? lforms.Util.convertFHIRQuestionnaireToLForms(questionnaire, 'R4')
+          : questionnaire;
+
+        await lforms.Util.addFormToPage(lformsQuestionnaire, containerRef.current, {
           hideTreeLine: true,
           hideIndentation: true,
           hideRepetitionNumber: true,
           showQuestionCode: false,
-          viewMode: 'auto'
+          viewMode: 'auto',
+          prepopulate: true
         });
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'LHC-Forms konnte nicht geladen werden.');

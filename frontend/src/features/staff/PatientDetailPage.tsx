@@ -178,7 +178,7 @@ export function PatientDetailPage() {
           </button>
         </div>
         {createEncounter.error && <ErrorBox message="Encounter konnte nicht angelegt werden." />}
-        {createEncounter.isSuccess && <div className="success">Encounter wurde angelegt.</div>}
+        {createEncounter.isSuccess && <div className="success">Encounter wurde angelegt. Die Validierung dauert ein paar Minuten.</div>}
       </form>
 
       {statuses.error && <ErrorBox message="Questionnaire-Status konnte nicht geladen werden." />}

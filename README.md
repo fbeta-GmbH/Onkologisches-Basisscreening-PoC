@@ -362,3 +362,158 @@ gibt es jetzt den Button **In ePA schreiben**. Der Button ruft den Backend-Endpu
 ### Einschränkung
 
 Der Wrapper ist bewusst dünn gehalten. Er macht aus dem Python-Client einen HTTP-Service und übergibt Datei + Metadaten. Die fachliche XDS-/MIO-Konformität der übergebenen FHIR-XML-Datei muss bei Bedarf noch mit den konkreten Anforderungen des ePA-Zielsystems abgeglichen werden.
+
+## ISiK-Dokumentenaustausch
+
+Das Backend enthält einen optionalen, getrennten ISiK-Dokumentenaustausch-Pfad für abgeschlossene Screenings. Dabei wird aus der gespeicherten `QuestionnaireResponse` ein PDF erzeugt und als FHIR-R4-`DocumentReference` an einen konfigurierten Dokumentenserver gesendet. Der Pfad ist unabhängig von der ePA-Integration.
+
+### Aktivierung
+
+In `.env`:
+
+```env
+ISIK_DOCUMENT_EXCHANGE_ENABLED=true
+ISIK_DOCUMENT_SERVER_BASE_URL=http://isik-document-server:8080/fhir
+ISIK_DOCUMENT_TITLE_PREFIX=Onkologisches Basisscreening
+```
+
+Für den lokalen Dummy-Dokumentenserver:
+
+```bash
+docker compose --profile isik up --build
+```
+
+Der lokale Dummy läuft außerhalb von Docker unter:
+
+```text
+http://localhost:8082/fhir
+```
+
+### Ablauf
+
+```text
+Frontend
+  -> POST /api/staff/screening-sessions/{id}/publish-isik-document
+Backend
+  -> prüft Feature-Flag und Session-Status
+  -> lädt QuestionnaireResponse aus dem FHIR Server
+  -> erzeugt PDF
+  -> baut DocumentReference mit PDF-Attachment
+  -> POST an ISiK-Dokumentenserver
+```
+
+Wenn `ISIK_DOCUMENT_EXCHANGE_ENABLED=false` ist, bleibt die Funktion im Frontend deaktiviert und das Backend lehnt direkte Aufrufe mit einer verständlichen Fehlermeldung ab.
+
+### Prüfen auf dem lokalen Dummy-Server
+
+Nach erfolgreichem Senden:
+
+```bash
+curl http://localhost:8082/fhir/DocumentReference
+```
+
+## Mirth / HL7-v2-ADT-Integration
+
+Das Projekt enthält jetzt einen optionalen HL7-v2-ADT-Importpfad für produktionsnahe KIS-Anbindungen über Mirth/NextGen Connect. Der Pfad ist standardmäßig deaktiviert.
+
+### Laufzeitkomponenten
+
+```text
+KIS
+  -> HL7 v2 ADT über MLLP
+  -> Mirth / NextGen Connect
+  -> POST rohe HL7-Nachricht an Backend
+  -> Backend mappt PID/PV1 nach FHIR Patient/Encounter
+  -> HAPI FHIR Server
+```
+
+Das Mapping liegt bewusst im Backend. Mirth übernimmt in diesem Setup Transport, ACK/Routing und Klinik-Schnittstelle. Die fachliche FHIR-Logik bleibt damit im versionierten Anwendungscode.
+
+### Feature-Flag
+
+```env
+MIRTH_INTEGRATION_ENABLED=false
+MIRTH_INTEGRATION_SHARED_SECRET=dev-mirth-secret
+MIRTH_PATIENT_IDENTIFIER_SYSTEM=https://example.org/kis/patient-id
+MIRTH_ENCOUNTER_IDENTIFIER_SYSTEM=https://example.org/kis/encounter-id
+MIRTH_DEFAULT_ASSIGNING_AUTHORITY=KIS
+```
+
+Wenn `MIRTH_INTEGRATION_ENABLED=false` ist, antwortet der Backend-Endpunkt mit `FEATURE_DISABLED`.
+Wenn `MIRTH_INTEGRATION_SHARED_SECRET` gesetzt ist, muss Mirth den Header `X-Mirth-Secret` mitschicken.
+
+### Docker Compose
+
+Standardstart ohne Mirth:
+
+```bash
+docker compose up --build
+```
+
+Start mit Mirth:
+
+```bash
+docker compose --profile mirth up --build
+```
+
+Mirth/NextGen Connect läuft dann lokal unter `http://localhost:8083`. Der MLLP-Port `2575` ist für einen TCP-Listener-Channel freigegeben.
+
+### Backend-Endpunkt für Mirth
+
+```http
+POST /api/integration/hl7v2/adt
+Content-Type: text/plain
+X-Mirth-Secret: <secret>
+
+MSH|^~\&|KIS|KH|ONCOLOGY|LOCAL|20260601120000||ADT^A01|MSG00001|P|2.5
+...
+```
+
+Lokaler Test ohne Mirth:
+
+```bash
+curl -X POST http://localhost:8080/api/integration/hl7v2/adt \
+  -H 'Content-Type: text/plain' \
+  -H 'X-Mirth-Secret: dev-mirth-secret' \
+  --data-binary @mirth/samples/adt-a01.hl7
+```
+
+Aktuell werden `PID` und `PV1` gemappt:
+
+```text
+PID-3   -> Patient.identifier
+PID-5   -> Patient.name
+PID-7   -> Patient.birthDate
+PID-8   -> Patient.gender
+PID-11  -> Patient.address
+PID-13  -> Patient.telecom
+PV1-19  -> Encounter.identifier
+PV1-2   -> Encounter.class
+PV1-3   -> Encounter.location
+PV1-44  -> Encounter.period.start
+PV1-45  -> Encounter.period.end
+```
+
+Für den echten KIS-Betrieb brauchst du zusätzlich die konkrete HL7-Schnittstellenbeschreibung des Hauses. Besonders wichtig sind Patienten-Identifier, Fallnummern, Zeichensatz, ACK-Verhalten und Patient-Merge-Events wie `ADT^A40`.
+
+
+## HL7-v2/Mirth lokaler Smoke-Test
+
+Für einen autonomen Test der ADT-Sample-Daten:
+
+```bash
+# .env:
+# MIRTH_INTEGRATION_ENABLED=true
+# MIRTH_INTEGRATION_SHARED_SECRET=dev-mirth-secret
+
+docker compose --profile mirth --profile mirth-test up --build
+```
+
+Der Container `hl7-sample-loader` postet dann automatisch alle Dateien aus `mirth/samples/*.hl7` an das Backend. Danach können Patient und Encounter im HAPI-FHIR-Server geprüft werden:
+
+```bash
+curl 'http://localhost:8081/fhir/Patient?identifier=https://example.org/kis/patient-id|P123456'
+curl 'http://localhost:8081/fhir/Encounter?identifier=https://example.org/kis/encounter-id|FALL123456'
+```
+
+Details stehen in `mirth/README.md`.

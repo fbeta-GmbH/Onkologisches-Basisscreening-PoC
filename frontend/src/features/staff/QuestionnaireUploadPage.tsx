@@ -100,6 +100,7 @@ export function QuestionnaireUploadPage() {
       {upload.data && (
         <div className="result" data-testid="questionnaire-upload-result">
           <h2>Questionnaire gespeichert</h2>
+          <p>Die Validierung dauert ein paar Minuten.</p>
           <p><strong>ID:</strong> {upload.data.id}</p>
           <p><strong>Titel:</strong> {upload.data.title}</p>
           {upload.data.version && <p><strong>Version:</strong> {upload.data.version}</p>}
