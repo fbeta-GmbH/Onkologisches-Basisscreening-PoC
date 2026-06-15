@@ -18,6 +18,8 @@ services:
     environment:
       hapi.fhir.fhir_version: R4
       hapi.fhir.allow_external_references: true
+      hapi.fhir.enforce_referential_integrity_on_write: false
+      hapi.fhir.enforce_referential_integrity_on_delete: false
 
   epa3-service:
     profiles:
@@ -57,7 +59,7 @@ services:
     volumes:
       - ./epa3-service/config:/opt/epa3/config:ro
       - ./epa3-service/data:/opt/epa3/app/data
-# /opt/epa3/config/KVS_Client_172.026.002.093.p12
+
   mirth-connect:
     profiles:
       - mirth
@@ -78,6 +80,8 @@ services:
       - "8080:8080"
     environment:
       FHIR_SERVER_BASE_URL: http://hapi-fhir-server:8080/fhir
+      FHIR_WAIT_TIMEOUT_SECONDS: ${FHIR_WAIT_TIMEOUT_SECONDS:-240}
+      FHIR_WAIT_INTERVAL_SECONDS: ${FHIR_WAIT_INTERVAL_SECONDS:-2}
       APP_PUBLIC_FRONTEND_URL: ${APP_PUBLIC_FRONTEND_URL:-http://localhost:5173}
       APP_TOKEN_TTL_MINUTES: ${APP_TOKEN_TTL_MINUTES:-120}
       APP_SEED_ON_STARTUP: ${APP_SEED_ON_STARTUP:-false}
@@ -128,7 +132,7 @@ services:
       HL7_BACKEND_URL: http://backend:8080/api/integration/hl7v2/adt
       MIRTH_INTEGRATION_SHARED_SECRET: ${MIRTH_INTEGRATION_SHARED_SECRET:-dev-mirth-secret}
       HL7_SAMPLE_DIR: /samples
-      HL7_SENDER_RETRY_SECONDS: ${HL7_SENDER_RETRY_SECONDS:-90}
+      HL7_SENDER_RETRY_SECONDS: ${HL7_SENDER_RETRY_SECONDS:-240}
     command: ["python", "/work/send-hl7-http.py"]
     depends_on:
       - backend
@@ -146,7 +150,7 @@ services:
       MLLP_HOST: mirth-connect
       MLLP_PORT: 2575
       HL7_SAMPLE_DIR: /samples
-      HL7_SENDER_RETRY_SECONDS: ${HL7_SENDER_RETRY_SECONDS:-90}
+      HL7_SENDER_RETRY_SECONDS: ${HL7_SENDER_RETRY_SECONDS:-240}
     command: ["python", "/work/send-hl7-mllp.py"]
     depends_on:
       - mirth-connect

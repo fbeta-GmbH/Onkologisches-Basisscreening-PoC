@@ -31,6 +31,20 @@ VITE_FHIR_BASE_URL=http://localhost:8081/fhir
 
 Der Patient-Flow nutzt jetzt LHC-Forms direkt im React-Frontend. Ein separater ISiK-PoC-Dev-Server auf Port 5174 ist nicht mehr nötig.
 
+
+## 🟢 Frontend-Feature-Module
+
+Das Frontend bleibt ein Vite-Projekt, ist fachlich aber in Feature-Module geschnitten. Die Backend-Kundentrennung entscheidet, welche API-Funktionen tatsächlich verfügbar sind.
+
+| Feature-Verzeichnis | Typ | Zweck |
+|---|---:|---|
+| `src/features/home` | 🟢 Pflicht | Einstieg und Navigation |
+| `src/features/staff` | 🟢 Pflicht | Staff-Workflow für Patient, Encounter, Questionnaire und ScreeningSession |
+| `src/features/patient` | 🟢 Pflicht | öffentlicher Patientenformular-Flow |
+| `src/features/isik-form` | 🧩 Optional | LHC-/ISiK-Formularrenderer im Patientenflow |
+
+Optionale Buttons wie ePA oder ISiK-Dokumentenaustausch hängen zusätzlich von `/api/staff/features` und vom eingebundenen Backend-Modul ab.
+
 ## Routen
 
 Staff:

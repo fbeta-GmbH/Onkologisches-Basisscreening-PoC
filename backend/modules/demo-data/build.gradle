@@ -1,0 +1,4 @@
+dependencies {
+    implementation project(':modules:fhir-r4-client')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+}

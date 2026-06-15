@@ -1,0 +1,7 @@
+dependencies {
+    implementation project(':modules:core')
+    implementation project(':modules:fhir-r4-client')
+    implementation project(':modules:screening-core')
+    implementation project(':modules:questionnaire-core')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+}

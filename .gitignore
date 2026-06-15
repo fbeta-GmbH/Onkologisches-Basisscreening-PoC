@@ -1,4 +1,6 @@
 /backend/build/
+/backend/*/build/
+/backend/modules/*/build/
 /backend/.gradle/
 /frontend/node_modules/
 /frontend/dist/
@@ -7,4 +9,7 @@
 **/*.pem
 **/*.p12
 
-.idea/**
+.idea/**.env-backup
+**/__pycache__/
+**/*.pyc
+frontend/tsconfig.tsbuildinfo

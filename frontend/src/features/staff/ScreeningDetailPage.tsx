@@ -15,6 +15,7 @@ export function ScreeningDetailPage() {
   if (screening.error || !screening.data) return <ErrorBox message="ScreeningSession nicht gefunden." />;
 
   const s = screening.data;
+  const pdfReportingEnabled = features.data?.pdfReportingEnabled === true;
   const isikDocumentExchangeEnabled = features.data?.isikDocumentExchangeEnabled === true;
   const canPublishIsikDocument = s.status === 'COMPLETED' && isikDocumentExchangeEnabled;
 
@@ -36,7 +37,7 @@ export function ScreeningDetailPage() {
       {s.status === 'COMPLETED' && (
         <div className="stack">
           <div className="row">
-            <a className="button" href={getScreeningResponsePdfUrl(s.id)}>PDF herunterladen</a>
+            {pdfReportingEnabled && <a className="button" href={getScreeningResponsePdfUrl(s.id)}>PDF herunterladen</a>}
             <Link className="button secondary" to={`/staff/screenings/${s.id}/response`}>FHIR ansehen</Link>
             {isikDocumentExchangeEnabled && (
               <button
@@ -50,9 +51,15 @@ export function ScreeningDetailPage() {
             )}
           </div>
 
+          {!features.isLoading && !pdfReportingEnabled && (
+            <p className="meta">
+              PDF-Reporting ist in diesem Kundenpaket nicht enthalten.
+            </p>
+          )}
+
           {!features.isLoading && !isikDocumentExchangeEnabled && (
             <p className="meta">
-              ISiK-Dokumentenaustausch ist deaktiviert. Aktivierung über ISIK_DOCUMENT_EXCHANGE_ENABLED=true in der .env.
+              ISiK-Dokumentenaustausch ist in diesem Kundenpaket nicht aktiv.
             </p>
           )}
 

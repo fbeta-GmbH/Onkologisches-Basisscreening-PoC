@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { QuestionnaireResponsePage } from '../features/staff/QuestionnaireResponsePage';
 
 vi.mock('../api/hooks', () => ({
+  useAppFeatureConfig: () => ({ isLoading: false, data: { pdfReportingEnabled: true, isikDocumentExchangeEnabled: false, epaExportEnabled: true, mirthIntegrationEnabled: false } }),
   useWriteScreeningResponseToEpa: () => ({
     mutate: vi.fn(),
     isPending: false,
