@@ -1,16 +1,13 @@
 package de.fbeta.oncology.service;
 
-import ca.uhn.fhir.context.FhirContext;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.fbeta.oncology.config.AppProperties;
 import de.fbeta.oncology.dto.EpaDocumentRequest;
 import de.fbeta.oncology.dto.EpaWriteResponse;
 import de.fbeta.oncology.exception.ApiException;
-import de.fbeta.oncology.fhir.FhirService;
 import de.fbeta.oncology.model.ScreeningSession;
 import de.fbeta.oncology.model.ScreeningSessionStatus;
-import org.hl7.fhir.r4.model.QuestionnaireResponse;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -31,26 +28,24 @@ import java.util.UUID;
 
 @Service
 public class EpaWriteService {
-  private final FhirService fhirService;
-  private final FhirContext fhirContext;
+  private static final String PDF_MEDIA_TYPE = "application/pdf";
+  private final PdfReportService pdfReportService;
   private final AppProperties properties;
   private final ObjectMapper objectMapper;
   private final Clock clock;
 
   public EpaWriteService(
-      FhirService fhirService,
-      FhirContext fhirContext,
+      PdfReportService pdfReportService,
       AppProperties properties,
       ObjectMapper objectMapper
   ) {
-    this.fhirService = fhirService;
-    this.fhirContext = fhirContext;
+    this.pdfReportService = pdfReportService;
     this.properties = properties;
     this.objectMapper = objectMapper;
     this.clock = Clock.systemUTC();
   }
 
-  public EpaWriteResponse writeQuestionnaireResponse(ScreeningSession session) {
+  public EpaWriteResponse writeScreeningPdf(ScreeningSession session) {
     AppProperties.Epa epa = properties.getEpa();
 
     if (!isConfigured(epa)) {
@@ -63,19 +58,24 @@ public class EpaWriteService {
     if (session.getStatus() != ScreeningSessionStatus.COMPLETED
         || session.getQuestionnaireResponseFhirId() == null) {
       throw ApiException.validation(
-          "Only completed ScreeningSessions with a QuestionnaireResponse can be written to ePA"
+          "Only completed ScreeningSessions with a QuestionnaireResponse can be written to ePA as PDF"
       );
     }
 
-    QuestionnaireResponse qr =
-        fhirService.getQuestionnaireResponse(session.getQuestionnaireResponseFhirId());
-
-    String xml = fhirContext.newXmlParser().encodeResourceToString(qr);
+    byte[] pdf = pdfReportService.completedQuestionnairePdf(session);
     String documentEntryUuid = "urn:uuid:" + UUID.randomUUID();
-    String fileName = "questionnaire-response-" + session.getId() + ".xml";
+    String fileName = "questionnaire-response-" + session.getId() + ".pdf";
+    String title = epa.getDocumentTitlePrefix() + " " + session.getId();
+    String comments = "PDF report from Oncology Screening Demo App based on FHIR ID "
+        + session.getQuestionnaireResponseFhirId();
 
     Map<String, Object> metadata = new LinkedHashMap<>();
     metadata.put("insurantId", epa.getInsurantId().trim());
+
+    Map<String, Object> submissionSet = new LinkedHashMap<>();
+    submissionSet.put("title", title);
+    submissionSet.put("comments", comments);
+    metadata.put("submissionSet", submissionSet);
 
     Map<String, Object> documentEntry = new LinkedHashMap<>();
     documentEntry.put(
@@ -84,7 +84,10 @@ public class EpaWriteService {
             .withZone(ZoneOffset.UTC)
             .format(clock.instant())
     );
-    documentEntry.put("title", epa.getDocumentTitlePrefix() + " " + session.getId());
+    documentEntry.put("title", title);
+    documentEntry.put("comments", comments);
+    documentEntry.put("mimeType", PDF_MEDIA_TYPE);
+    documentEntry.put("languageCode", "de-DE");
     documentEntry.put("URI", fileName);
     documentEntry.put("entryUUID", documentEntryUuid);
 
@@ -98,7 +101,7 @@ public class EpaWriteService {
     EpaDocumentRequest request = new EpaDocumentRequest(
         metadata,
         fileName,
-        Base64.getEncoder().encodeToString(xml.getBytes(StandardCharsets.UTF_8))
+        Base64.getEncoder().encodeToString(pdf)
     );
 
     String serviceBaseUrl = stripTrailingSlash(epa.getServiceBaseUrl());
@@ -144,7 +147,7 @@ public class EpaWriteService {
 
       return new EpaWriteResponse(
           "SUCCESS",
-          "QuestionnaireResponse was handed over to the ePA service",
+          "PDF report was handed over to the ePA service",
           documentEntryUuid,
           session.getQuestionnaireResponseFhirId()
       );

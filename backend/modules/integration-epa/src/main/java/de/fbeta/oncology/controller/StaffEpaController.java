@@ -23,8 +23,8 @@ public class StaffEpaController {
   }
 
   @PostMapping("/screening-sessions/{id}/write-to-epa")
-  public EpaWriteResponse writeResponseToEpa(@PathVariable("id") UUID id) {
+  public EpaWriteResponse writePdfToEpa(@PathVariable UUID id) {
     ScreeningSession session = screeningSessionService.get(id);
-    return epaWriteService.writeQuestionnaireResponse(session);
+    return epaWriteService.writeScreeningPdf(session);
   }
 }

@@ -10,7 +10,7 @@ app:
     service-base-url: ${EPA_SERVICE_BASE_URL:}
     write-document-path: ${EPA_WRITE_DOCUMENT_PATH:/documents}
     insurant-id: ${EPA_INSURANT_ID:}
-    document-title-prefix: ${EPA_DOCUMENT_TITLE_PREFIX:Onkologisches Basisscreening QuestionnaireResponse}
+    document-title-prefix: ${EPA_DOCUMENT_TITLE_PREFIX:Onkologisches Basisscreening PDF-Bericht}
 
   isik-document-exchange:
     enabled: ${ISIK_DOCUMENT_EXCHANGE_ENABLED:false}

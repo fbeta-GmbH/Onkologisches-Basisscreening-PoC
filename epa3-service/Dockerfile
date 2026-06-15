@@ -3,7 +3,7 @@ FROM python:3.12-slim
 ARG CMAKE_VERSION=4.2.1
 ARG LIBOQS_VERSION=0.14.0
 ARG EPA3_REPO=https://github.com/fbeta-GmbH/ePA3-Service-OpenSource.git
-ARG EPA3_BRANCH=feature/epa-read
+ARG EPA3_BRANCH=prod
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

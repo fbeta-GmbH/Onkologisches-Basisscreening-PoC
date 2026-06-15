@@ -21,11 +21,11 @@ export function QuestionnaireResponsePage() {
         <div>
           <span className="kicker">FHIR Export</span>
           <h1>QuestionnaireResponse</h1>
-          <p className="muted">Fertige Antwort aus dem FHIR Server. Von hier aus kann sie an den ePA-Service übergeben werden.</p>
+          <p className="muted">Fertige Antwort aus dem FHIR Server. Von hier aus kann der erzeugte PDF-Bericht an den ePA-Service übergeben werden.</p>
         </div>
         {epaExportEnabled && (
           <button type="button" onClick={() => writeToEpa.mutate()} disabled={writeToEpa.isPending}>
-            {writeToEpa.isPending ? 'Schreibe in ePA …' : 'In ePA schreiben'}
+            {writeToEpa.isPending ? 'Schreibe PDF in ePA …' : 'PDF in ePA schreiben'}
           </button>
         )}
       </div>

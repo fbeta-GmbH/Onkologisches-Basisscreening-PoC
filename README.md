@@ -591,21 +591,20 @@ Der Wrapper erwartet ePA-/Konnektor-Konfiguration und Zertifikate.
 Benötigte Dateien für echte Tests:
 
 ```text
-epa3-service/data/cert.pem
-epa3-service/data/key.pem
+epa3-service/data/*.p12
 ```
 
 Wichtige Variablen:
 
 ```env
 EPA_ENABLED=true
-EPA_SERVICE_BASE_URL=http://epa3-service:8095
-EPA_INSURANT_ID=<Test-KVNR oder passende Test-Insurant-ID>
-KONNEKTOR_URL=<Konnektor-URL>
-MANDANT_ID=<Mandant>
-CLIENT_SYSTEM_ID=<Client-System>
-WORKPLACE_ID=<Arbeitsplatz>
 ```
+Zusätzlich muss epa3-service konfiguriert werden, siehe:
+```
+epa3-service/config/.env.examle
+```
+Für mehr Information bitte das OpenSource-Projekt anschauen:
+https://github.com/fbeta-GmbH/ePA3-Service-OpenSource
 
 Ohne Zugriff auf eine gültige Konnektor-/ePA-Testumgebung sind ePA-Aufrufe erwartbar nicht erfolgreich. Das bedeutet nicht, dass die Basisanwendung defekt ist.
 

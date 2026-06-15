@@ -50,7 +50,7 @@ public class AppProperties {
     private String serviceBaseUrl;
     private String writeDocumentPath = "/documents";
     private String insurantId;
-    private String documentTitlePrefix = "Onkologisches Basisscreening QuestionnaireResponse";
+    private String documentTitlePrefix = "Onkologisches Basisscreening PDF-Bericht";
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }

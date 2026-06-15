@@ -2,5 +2,6 @@ dependencies {
     implementation project(':modules:core')
     implementation project(':modules:fhir-r4-client')
     implementation project(':modules:screening-core')
+    implementation project(':modules:pdf-reporting')
     implementation 'org.springframework.boot:spring-boot-starter-web'
 }
