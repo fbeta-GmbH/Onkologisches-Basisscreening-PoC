@@ -15,6 +15,7 @@ java {
 
 ext {
     hapiFhirVersion = '7.4.0'
+    hapiHl7v2Version = '2.6.0'
 }
 
 dependencies {
@@ -23,6 +24,8 @@ dependencies {
     implementation "ca.uhn.hapi.fhir:hapi-fhir-base:${hapiFhirVersion}"
     implementation "ca.uhn.hapi.fhir:hapi-fhir-structures-r4:${hapiFhirVersion}"
     implementation "ca.uhn.hapi.fhir:hapi-fhir-client:${hapiFhirVersion}"
+    implementation "ca.uhn.hapi:hapi-base:${hapiHl7v2Version}"
+    implementation "ca.uhn.hapi:hapi-structures-v25:${hapiHl7v2Version}"
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

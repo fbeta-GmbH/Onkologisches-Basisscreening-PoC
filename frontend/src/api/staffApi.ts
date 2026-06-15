@@ -1,6 +1,12 @@
 import { api } from './client';
 import { toLogicalId } from '../utils/fhirId';
-import type { CreateEncounterRequest, CreateScreeningSessionRequest, CreateScreeningSessionResponse, Encounter, Patient, PatientQuestionnaireStatus, Questionnaire, QuestionnaireResponse, ScreeningSession, EpaWriteResponse } from '../types/domain';
+import type { CreateEncounterRequest, CreateScreeningSessionRequest, CreateScreeningSessionResponse, Encounter, Patient, PatientQuestionnaireStatus, Questionnaire, QuestionnaireResponse, ScreeningSession, EpaWriteResponse, IsikDocumentPublishResponse, AppFeatureConfig } from '../types/domain';
+
+
+export async function getAppFeatureConfig(): Promise<AppFeatureConfig> {
+  const res = await api.get('/staff/features');
+  return res.data;
+}
 
 export async function searchPatients(query: string): Promise<Patient[]> {
   const res = await api.get('/staff/patients', { params: { query } });
@@ -50,6 +56,12 @@ export async function getScreeningResponse(id: string): Promise<QuestionnaireRes
 
 export async function writeScreeningResponseToEpa(id: string): Promise<EpaWriteResponse> {
   const res = await api.post(`/staff/screening-sessions/${encodeURIComponent(id)}/write-to-epa`);
+  return res.data;
+}
+
+
+export async function publishScreeningPdfToIsikDocumentExchange(id: string): Promise<IsikDocumentPublishResponse> {
+  const res = await api.post(`/staff/screening-sessions/${encodeURIComponent(id)}/publish-isik-document`);
   return res.data;
 }
 

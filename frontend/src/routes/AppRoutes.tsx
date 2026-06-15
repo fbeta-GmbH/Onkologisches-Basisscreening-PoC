@@ -5,6 +5,7 @@ import { PatientDetailPage } from '../features/staff/PatientDetailPage';
 import { CreateScreeningPage } from '../features/staff/CreateScreeningPage';
 import { ScreeningDetailPage } from '../features/staff/ScreeningDetailPage';
 import { QuestionnaireResponsePage } from '../features/staff/QuestionnaireResponsePage';
+import { HomePage } from '../features/home/HomePage';
 import { PatientFillFormPage } from '../features/patient/PatientFillFormPage';
 import { AlreadySubmittedPage, NotFoundPage, SuccessPage, TokenExpiredPage } from '../features/patient/StatusPages';
 
@@ -12,7 +13,7 @@ export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <Navigate to="/staff/patients" replace /> },
+      { path: '/', element: <HomePage /> },
       { path: '/staff', element: <Navigate to="/staff/patients" replace /> },
       { path: '/staff/patients', element: <PatientSearchPage /> },
       { path: '/staff/patients/:patientId', element: <PatientDetailPage /> },

@@ -1,9 +1,11 @@
 package de.fbeta.oncology.controller;
 
 import ca.uhn.fhir.context.FhirContext;
+import de.fbeta.oncology.config.AppProperties;
 import de.fbeta.oncology.dto.*;
 import de.fbeta.oncology.exception.ApiException;
 import de.fbeta.oncology.fhir.FhirService;
+import de.fbeta.oncology.isik.IsikDocumentExchangeService;
 import de.fbeta.oncology.model.ScreeningSession;
 import de.fbeta.oncology.model.ScreeningSessionStatus;
 import de.fbeta.oncology.service.PdfReportService;
@@ -29,14 +31,29 @@ public class StaffController {
   private final ScreeningSessionService screeningSessionService;
   private final PdfReportService pdfReportService;
   private final EpaWriteService epaWriteService;
+  private final IsikDocumentExchangeService isikDocumentExchangeService;
+  private final AppProperties properties;
   private final FhirContext fhirContext;
 
-  public StaffController(FhirService fhirService, ScreeningSessionService screeningSessionService, PdfReportService pdfReportService, EpaWriteService epaWriteService, FhirContext fhirContext) {
+  public StaffController(FhirService fhirService, ScreeningSessionService screeningSessionService, PdfReportService pdfReportService, EpaWriteService epaWriteService, IsikDocumentExchangeService isikDocumentExchangeService, AppProperties properties, FhirContext fhirContext) {
     this.fhirService = fhirService;
     this.screeningSessionService = screeningSessionService;
     this.pdfReportService = pdfReportService;
     this.epaWriteService = epaWriteService;
+    this.isikDocumentExchangeService = isikDocumentExchangeService;
+    this.properties = properties;
     this.fhirContext = fhirContext;
+  }
+
+
+  @GetMapping("/features")
+  public AppFeatureConfigDto getFeatureConfig() {
+    AppProperties.IsikDocumentExchange isik = properties.getIsikDocumentExchange();
+    boolean isikEnabled = isik != null && isik.isEnabled()
+        && isik.getServerBaseUrl() != null && !isik.getServerBaseUrl().isBlank();
+    AppProperties.MirthIntegration mirth = properties.getMirthIntegration();
+    boolean mirthEnabled = mirth != null && mirth.isEnabled();
+    return new AppFeatureConfigDto(isikEnabled, mirthEnabled);
   }
 
   @GetMapping("/patients")
@@ -116,6 +133,13 @@ public class StaffController {
   public EpaWriteResponse writeResponseToEpa(@PathVariable UUID id) {
     ScreeningSession session = screeningSessionService.get(id);
     return epaWriteService.writeQuestionnaireResponse(session);
+  }
+
+
+  @PostMapping("/screening-sessions/{id}/publish-isik-document")
+  public IsikDocumentPublishResponse publishIsikDocument(@PathVariable UUID id) {
+    ScreeningSession session = screeningSessionService.get(id);
+    return isikDocumentExchangeService.publishScreeningPdf(session);
   }
 
   @GetMapping(value = "/screening-sessions/{id}/response.pdf", produces = MediaType.APPLICATION_PDF_VALUE)

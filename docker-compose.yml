@@ -8,6 +8,17 @@ services:
       hapi.fhir.fhir_version: R4
       hapi.fhir.allow_external_references: true
 
+  isik-document-server:
+    profiles:
+      - isik
+    image: hapiproject/hapi:latest
+    container_name: isik-document-server
+    ports:
+      - "8082:8080"
+    environment:
+      hapi.fhir.fhir_version: R4
+      hapi.fhir.allow_external_references: true
+
   epa3-service:
     profiles:
       - epa
@@ -41,10 +52,24 @@ services:
       RECORD_PROVIDER_2: ${RECORD_PROVIDER_2:-Bitmarck Technik}
       KONNEKTOR_CERT_PW: ${KONNEKTOR_CERT_PW:-0000}
       KONNEKTOR_KEY_PW: ${KONNEKTOR_KEY_PW:-0000}
+      MIRTH_INTEGRATION_ENABLED: ${MIRTH_INTEGRATION_ENABLED:-false}
+      MIRTH_INTEGRATION_SHARED_SECRET: ${MIRTH_INTEGRATION_SHARED_SECRET:-}
     volumes:
       - ./epa3-service/config:/opt/epa3/config:ro
       - ./epa3-service/data:/opt/epa3/app/data
 # /opt/epa3/config/KVS_Client_172.026.002.093.p12
+  mirth-connect:
+    profiles:
+      - mirth
+    image: nextgenhealthcare/connect:latest
+    container_name: mirth-connect
+    ports:
+      - "8083:8080"
+      - "8443:8443"
+      - "2575:2575"
+    volumes:
+      - mirth-appdata:/opt/connect/appdata
+
   backend:
     build:
       context: ./backend
@@ -61,6 +86,17 @@ services:
       EPA_WRITE_DOCUMENT_PATH: ${EPA_WRITE_DOCUMENT_PATH:-/documents}
       EPA_INSURANT_ID: ${EPA_INSURANT_ID:-}
       EPA_DOCUMENT_TITLE_PREFIX: ${EPA_DOCUMENT_TITLE_PREFIX:-Onkologisches Basisscreening QuestionnaireResponse}
+      ISIK_DOCUMENT_EXCHANGE_ENABLED: ${ISIK_DOCUMENT_EXCHANGE_ENABLED:-false}
+      ISIK_DOCUMENT_SERVER_BASE_URL: ${ISIK_DOCUMENT_SERVER_BASE_URL:-http://isik-document-server:8080/fhir}
+      ISIK_DOCUMENT_TITLE_PREFIX: ${ISIK_DOCUMENT_TITLE_PREFIX:-Onkologisches Basisscreening}
+      ISIK_DOCUMENT_MASTER_IDENTIFIER_SYSTEM: ${ISIK_DOCUMENT_MASTER_IDENTIFIER_SYSTEM:-urn:ietf:rfc:3986}
+      ISIK_DOCUMENT_TYPE_TEXT: ${ISIK_DOCUMENT_TYPE_TEXT:-Onkologisches Basisscreening}
+      ISIK_DOCUMENT_CATEGORY_TEXT: ${ISIK_DOCUMENT_CATEGORY_TEXT:-Befundbericht}
+      MIRTH_INTEGRATION_ENABLED: ${MIRTH_INTEGRATION_ENABLED:-false}
+      MIRTH_INTEGRATION_SHARED_SECRET: ${MIRTH_INTEGRATION_SHARED_SECRET:-}
+      MIRTH_PATIENT_IDENTIFIER_SYSTEM: ${MIRTH_PATIENT_IDENTIFIER_SYSTEM:-https://example.org/kis/patient-id}
+      MIRTH_ENCOUNTER_IDENTIFIER_SYSTEM: ${MIRTH_ENCOUNTER_IDENTIFIER_SYSTEM:-https://example.org/kis/encounter-id}
+      MIRTH_DEFAULT_ASSIGNING_AUTHORITY: ${MIRTH_DEFAULT_ASSIGNING_AUTHORITY:-KIS}
     depends_on:
       - hapi-fhir-server
 
@@ -77,3 +113,44 @@ services:
       VITE_ISIK_FORM_BASE_URL: ${VITE_ISIK_FORM_BASE_URL:-http://localhost:5174}
     depends_on:
       - backend
+
+
+  hl7-sample-loader:
+    profiles:
+      - mirth-test
+    image: python:3.12-alpine
+    container_name: hl7-sample-loader
+    working_dir: /work
+    volumes:
+      - ./mirth/samples:/samples:ro
+      - ./mirth/send-hl7-http.py:/work/send-hl7-http.py:ro
+    environment:
+      HL7_BACKEND_URL: http://backend:8080/api/integration/hl7v2/adt
+      MIRTH_INTEGRATION_SHARED_SECRET: ${MIRTH_INTEGRATION_SHARED_SECRET:-dev-mirth-secret}
+      HL7_SAMPLE_DIR: /samples
+      HL7_SENDER_RETRY_SECONDS: ${HL7_SENDER_RETRY_SECONDS:-90}
+    command: ["python", "/work/send-hl7-http.py"]
+    depends_on:
+      - backend
+
+  hl7-mllp-sample-sender:
+    profiles:
+      - mirth-mllp-test
+    image: python:3.12-alpine
+    container_name: hl7-mllp-sample-sender
+    working_dir: /work
+    volumes:
+      - ./mirth/samples:/samples:ro
+      - ./mirth/send-hl7-mllp.py:/work/send-hl7-mllp.py:ro
+    environment:
+      MLLP_HOST: mirth-connect
+      MLLP_PORT: 2575
+      HL7_SAMPLE_DIR: /samples
+      HL7_SENDER_RETRY_SECONDS: ${HL7_SENDER_RETRY_SECONDS:-90}
+    command: ["python", "/work/send-hl7-mllp.py"]
+    depends_on:
+      - mirth-connect
+      - backend
+
+volumes:
+  mirth-appdata:
