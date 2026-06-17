@@ -26,3 +26,10 @@ app:
     patient-identifier-system: ${MIRTH_PATIENT_IDENTIFIER_SYSTEM:https://example.org/kis/patient-id}
     encounter-identifier-system: ${MIRTH_ENCOUNTER_IDENTIFIER_SYSTEM:https://example.org/kis/encounter-id}
     default-assigning-authority: ${MIRTH_DEFAULT_ASSIGNING_AUTHORITY:KIS}
+
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    de.fbeta.oncology: ${LOG_LEVEL_APP:DEBUG}
+    ca.uhn.fhir: ${LOG_LEVEL_HAPI_FHIR:INFO}

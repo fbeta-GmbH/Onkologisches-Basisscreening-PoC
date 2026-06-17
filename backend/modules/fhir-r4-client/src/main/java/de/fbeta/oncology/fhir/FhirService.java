@@ -9,6 +9,8 @@ import de.fbeta.oncology.dto.EncounterDto;
 import de.fbeta.oncology.dto.PatientSummaryDto;
 import de.fbeta.oncology.dto.QuestionnaireSummaryDto;
 import de.fbeta.oncology.exception.ApiException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class FhirService {
+  private static final Logger log = LoggerFactory.getLogger(FhirService.class);
   private final IGenericClient client;
   private final FhirContext fhirContext;
   private final ObjectMapper objectMapper;
@@ -36,6 +39,7 @@ public class FhirService {
   }
 
   public List<PatientSummaryDto> searchPatients(String query) {
+    log.debug("Searching patients queryPresent={}", query != null && !query.isBlank());
     Bundle bundle;
     if (query == null || query.isBlank()) {
       bundle = client.search()
@@ -53,44 +57,71 @@ public class FhirService {
     for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
       if (entry.getResource() instanceof Patient p) result.add(toPatientSummary(p));
     }
+    log.debug("Found {} patients", result.size());
     return result;
   }
 
   public Patient getPatient(String id) {
+    String normalizedId = normalizeIdPart(id);
+    log.debug("Reading FHIR Patient id={}", normalizedId);
     try {
-      return client.read().resource(Patient.class).withId(normalizeIdPart(id)).execute();
+      Patient resource = client.read().resource(Patient.class).withId(normalizedId).execute();
+      log.debug("Read FHIR Patient reference={}", toReference(resource));
+      return resource;
     } catch (Exception e) {
+      log.info("FHIR Patient not found id={}", normalizedId);
+      log.debug("FHIR Patient read failed", e);
       throw ApiException.notFound("Patient not found: " + id);
     }
   }
 
   public Encounter getEncounter(String id) {
+    String normalizedId = normalizeIdPart(id);
+    log.debug("Reading FHIR Encounter id={}", normalizedId);
     try {
-      return client.read().resource(Encounter.class).withId(normalizeIdPart(id)).execute();
+      Encounter resource = client.read().resource(Encounter.class).withId(normalizedId).execute();
+      log.debug("Read FHIR Encounter reference={}", toReference(resource));
+      return resource;
     } catch (Exception e) {
+      log.info("FHIR Encounter not found id={}", normalizedId);
+      log.debug("FHIR Encounter read failed", e);
       throw ApiException.notFound("Encounter not found: " + id);
     }
   }
 
   public Questionnaire getQuestionnaire(String id) {
+    String normalizedId = normalizeIdPart(id);
+    log.debug("Reading FHIR Questionnaire id={}", normalizedId);
     try {
-      return client.read().resource(Questionnaire.class).withId(normalizeIdPart(id)).execute();
+      Questionnaire resource = client.read().resource(Questionnaire.class).withId(normalizedId).execute();
+      log.debug("Read FHIR Questionnaire reference={}", toReference(resource));
+      return resource;
     } catch (Exception e) {
+      log.info("FHIR Questionnaire not found id={}", normalizedId);
+      log.debug("FHIR Questionnaire read failed", e);
       throw ApiException.notFound("Questionnaire not found: " + id);
     }
   }
 
   public QuestionnaireResponse getQuestionnaireResponse(String id) {
+    String normalizedId = normalizeIdPart(id);
+    log.debug("Reading FHIR QuestionnaireResponse id={}", normalizedId);
     try {
-      return client.read().resource(QuestionnaireResponse.class).withId(normalizeIdPart(id)).execute();
+      QuestionnaireResponse resource = client.read().resource(QuestionnaireResponse.class).withId(normalizedId).execute();
+      log.debug("Read FHIR QuestionnaireResponse reference={}", toReference(resource));
+      return resource;
     } catch (Exception e) {
+      log.info("FHIR QuestionnaireResponse not found id={}", normalizedId);
+      log.debug("FHIR QuestionnaireResponse read failed", e);
       throw ApiException.notFound("QuestionnaireResponse not found: " + id);
     }
   }
 
   public List<EncounterDto> getEncountersForPatient(String patientId) {
+    String normalizedPatientId = normalizeIdPart(patientId);
+    log.debug("Searching encounters for patientId={}", normalizedPatientId);
     Bundle bundle = client.search().forResource(Encounter.class)
-        .where(Encounter.SUBJECT.hasId(normalizeIdPart(patientId)))
+        .where(Encounter.SUBJECT.hasId(normalizedPatientId))
         .returnBundle(Bundle.class).execute();
     List<EncounterDto> result = new ArrayList<>();
     for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
@@ -98,10 +129,13 @@ public class FhirService {
         result.add(toEncounterDto(e));
       }
     }
+    log.debug("Found {} encounters for patientId={}", result.size(), normalizedPatientId);
     return result;
   }
 
   public EncounterDto createEncounterForPatient(String patientId, CreateEncounterRequest request) {
+    log.info("Creating encounter for patientId={}", patientId);
+    log.debug("Encounter request type={} status={} startedAtPresent={}", request.type(), request.status(), request.startedAt() != null && !request.startedAt().isBlank());
     Patient patient = getPatient(patientId);
 
     Encounter encounter = new Encounter();
@@ -117,6 +151,7 @@ public class FhirService {
     }
 
     String createdReference = createEncounter(encounter);
+    log.info("Created encounter reference={} for patientId={}", createdReference, patientId);
     return toEncounterDto(getEncounter(createdReference));
   }
 
@@ -142,6 +177,7 @@ public class FhirService {
   }
 
   public List<QuestionnaireSummaryDto> getActiveQuestionnaires() {
+    log.debug("Searching active questionnaires");
     Bundle bundle = client.search().forResource(Questionnaire.class)
         .where(Questionnaire.STATUS.exactly().code(Enumerations.PublicationStatus.ACTIVE.toCode()))
         .returnBundle(Bundle.class).execute();
@@ -151,10 +187,13 @@ public class FhirService {
         result.add(toQuestionnaireSummary(q));
       }
     }
+    log.debug("Found {} active questionnaires", result.size());
     return result;
   }
 
   public QuestionnaireSummaryDto uploadQuestionnaireJson(String questionnaireJson) {
+    log.info("Uploading Questionnaire JSON payload");
+    log.debug("Questionnaire JSON size={} chars", questionnaireJson == null ? 0 : questionnaireJson.length());
     Questionnaire questionnaire = parseQuestionnaire(questionnaireJson);
     validateUploadQuestionnaire(questionnaire);
 
@@ -167,10 +206,12 @@ public class FhirService {
 
     String reference = createQuestionnaire(questionnaire);
     Questionnaire saved = getQuestionnaire(reference);
+    log.info("Uploaded questionnaire reference={} title={}", reference, saved.getTitle());
     return toQuestionnaireSummary(saved);
   }
 
   public Map<String, Object> toJsonMap(Resource resource) {
+    log.debug("Serializing FHIR resource type={} reference={}", resource.fhirType(), toReference(resource));
     try {
       String json = fhirContext.newJsonParser().encodeResourceToString(resource);
       return objectMapper.readValue(json, new TypeReference<>() {});
@@ -180,20 +221,30 @@ public class FhirService {
   }
 
   public String createQuestionnaireResponse(QuestionnaireResponse qr) {
+    log.info("Creating FHIR QuestionnaireResponse subject={} encounter={}", qr.hasSubject() ? qr.getSubject().getReference() : null, qr.hasEncounter() ? qr.getEncounter().getReference() : null);
     MethodOutcome outcome = client.create().resource(qr).execute();
-    return "QuestionnaireResponse/" + outcome.getId().getIdPart();
+    String reference = "QuestionnaireResponse/" + outcome.getId().getIdPart();
+    log.info("Created FHIR QuestionnaireResponse reference={}", reference);
+    return reference;
   }
 
   public String createPatient(Patient patient) {
+    log.debug("Creating FHIR Patient hasName={} hasBirthDate={}", patient.hasName(), patient.hasBirthDate());
     MethodOutcome outcome = client.create().resource(patient).execute();
-    return "Patient/" + outcome.getId().getIdPart();
+    String reference = "Patient/" + outcome.getId().getIdPart();
+    log.info("Created FHIR Patient reference={}", reference);
+    return reference;
   }
 
   public String createEncounter(Encounter encounter) {
+    log.debug("Creating FHIR Encounter subject={}", encounter.hasSubject() ? encounter.getSubject().getReference() : null);
     MethodOutcome outcome = client.create().resource(encounter).execute();
-    return "Encounter/" + outcome.getId().getIdPart();
+    String reference = "Encounter/" + outcome.getId().getIdPart();
+    log.info("Created FHIR Encounter reference={}", reference);
+    return reference;
   }
   public MethodOutcome upsertPatientByIdentifier(Patient patient, String system, String value) {
+    log.info("Upserting FHIR Patient by identifier system={} valuePresent={}", system, value != null && !value.isBlank());
     if (system == null || system.isBlank() || value == null || value.isBlank()) {
       throw ApiException.validation("Patient identifier system and value are required");
     }
@@ -206,6 +257,7 @@ public class FhirService {
   }
 
   public MethodOutcome upsertEncounterByIdentifier(Encounter encounter, String system, String value) {
+    log.info("Upserting FHIR Encounter by identifier system={} valuePresent={}", system, value != null && !value.isBlank());
     if (system == null || system.isBlank() || value == null || value.isBlank()) {
       throw ApiException.validation("Encounter identifier system and value are required");
     }
@@ -218,6 +270,7 @@ public class FhirService {
   }
 
   public String findPatientReferenceByIdentifier(String system, String value) {
+    log.debug("Finding patient reference by identifier system={} valuePresent={}", system, value != null && !value.isBlank());
     Bundle bundle = client.search()
         .forResource(Patient.class)
         .where(Patient.IDENTIFIER.exactly().systemAndIdentifier(system, value))
@@ -233,6 +286,7 @@ public class FhirService {
   }
 
   public String findEncounterReferenceByIdentifier(String system, String value) {
+    log.debug("Finding encounter reference by identifier system={} valuePresent={}", system, value != null && !value.isBlank());
     Bundle bundle = client.search()
         .forResource(Encounter.class)
         .where(Encounter.IDENTIFIER.exactly().systemAndIdentifier(system, value))
@@ -249,8 +303,11 @@ public class FhirService {
 
 
   public String createQuestionnaire(Questionnaire questionnaire) {
+    log.info("Creating FHIR Questionnaire title={} url={}", questionnaire.getTitle(), questionnaire.getUrl());
     MethodOutcome outcome = client.create().resource(questionnaire).execute();
-    return "Questionnaire/" + outcome.getId().getIdPart();
+    String reference = "Questionnaire/" + outcome.getId().getIdPart();
+    log.info("Created FHIR Questionnaire reference={}", reference);
+    return reference;
   }
 
   public static String toReference(Resource resource) {
@@ -279,6 +336,7 @@ public class FhirService {
       }
       return questionnaire;
     } catch (DataFormatException | ClassCastException e) {
+      log.debug("Invalid FHIR Questionnaire JSON", e);
       throw ApiException.validation("Invalid FHIR Questionnaire JSON");
     }
   }

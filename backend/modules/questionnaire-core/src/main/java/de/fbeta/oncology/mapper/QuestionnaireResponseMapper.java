@@ -3,6 +3,8 @@ package de.fbeta.oncology.mapper;
 import de.fbeta.oncology.exception.ApiException;
 import de.fbeta.oncology.fhir.FhirService;
 import de.fbeta.oncology.model.ScreeningSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Component;
 
@@ -14,14 +16,17 @@ import java.util.Map;
 
 @Component
 public class QuestionnaireResponseMapper {
+  private static final Logger log = LoggerFactory.getLogger(QuestionnaireResponseMapper.class);
 
   public Map<String, Object> extractAnswers(Map<String, Object> questionnaireResponse) {
+    log.debug("Extracting answers from QuestionnaireResponse payload keys={}", questionnaireResponse == null ? 0 : questionnaireResponse.size());
     Object itemsObject = questionnaireResponse.get("item");
     if (!(itemsObject instanceof List<?> items)) {
       throw ApiException.validation("questionnaireResponse.item is required");
     }
     Map<String, Object> answers = new HashMap<>();
     extractAnswersFromItems(items, answers);
+    log.debug("Extracted {} answers from QuestionnaireResponse payload", answers.size());
     return answers;
   }
 
@@ -65,6 +70,7 @@ public class QuestionnaireResponseMapper {
   }
 
   public QuestionnaireResponse map(ScreeningSession session, Questionnaire questionnaire, Map<String, Object> answers) {
+    log.debug("Mapping answers to QuestionnaireResponse sessionId={} questionnaire={} answerCount={}", session.getId(), FhirService.toReference(questionnaire), answers.size());
     Map<String, Questionnaire.QuestionnaireItemComponent> itemByLinkId = new HashMap<>();
     for (Questionnaire.QuestionnaireItemComponent item : questionnaire.getItem()) itemByLinkId.put(item.getLinkId(), item);
 
@@ -92,6 +98,7 @@ public class QuestionnaireResponseMapper {
       qrItem.setText(item.getText());
       qrItem.addAnswer().setValue(toAnswerType(item, answers.get(item.getLinkId())));
     }
+    log.debug("Mapped QuestionnaireResponse items={} sessionId={}", qr.getItem().size(), session.getId());
     return qr;
   }
 

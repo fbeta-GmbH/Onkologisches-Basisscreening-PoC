@@ -10,6 +10,8 @@ import de.fbeta.oncology.config.AppProperties;
 import de.fbeta.oncology.dto.Hl7AdtImportResponse;
 import de.fbeta.oncology.exception.ApiException;
 import de.fbeta.oncology.fhir.FhirService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
@@ -32,6 +34,7 @@ import java.util.Locale;
 
 @Service
 public class Hl7AdtImportService {
+  private static final Logger log = LoggerFactory.getLogger(Hl7AdtImportService.class);
   private final Parser parser;
   private final FhirService fhirService;
   private final AppProperties properties;
@@ -43,6 +46,7 @@ public class Hl7AdtImportService {
   }
 
   public Hl7AdtImportResponse importAdt(String rawMessage) {
+    log.info("Importing HL7 ADT message size={} chars", rawMessage == null ? 0 : rawMessage.length());
     if (rawMessage == null || rawMessage.isBlank()) {
       throw ApiException.validation("HL7 v2 message body must not be empty");
     }
@@ -53,11 +57,14 @@ public class Hl7AdtImportService {
       message = parser.parse(normalizeHl7(rawMessage));
       terser = new Terser(message);
     } catch (HL7Exception e) {
+      log.info("Failed to parse HL7 v2 message: {}", e.getMessage());
+      log.debug("HL7 parse error", e);
       throw ApiException.validation("Invalid HL7 v2 message: " + e.getMessage());
     }
 
     String messageType = required(terser, "MSH-9-1", "MSH-9-1");
     String triggerEvent = required(terser, "MSH-9-2", "MSH-9-2");
+    log.debug("Parsed HL7 messageType={} triggerEvent={} messageControlId={}", messageType, triggerEvent, optional(terser, "MSH-10"));
     if (!"ADT".equalsIgnoreCase(messageType)) {
       throw ApiException.validation("Only HL7 v2 ADT messages are supported");
     }
@@ -68,6 +75,7 @@ public class Hl7AdtImportService {
     }
 
     String patientIdentifierSystem = patientIdentifierSystem(terser);
+    log.debug("HL7 ADT patient identifier system={} valuePresent={}", patientIdentifierSystem, patientId != null && !patientId.isBlank());
     Patient patient = mapPatient(terser, patientIdentifierSystem, patientId);
     MethodOutcome patientOutcome = fhirService.upsertPatientByIdentifier(patient, patientIdentifierSystem, patientId);
     String patientReference = referenceFromOutcome(patientOutcome, "Patient", patientIdentifierSystem, patientId);
@@ -77,12 +85,14 @@ public class Hl7AdtImportService {
     Boolean encounterCreated = null;
     String encounterIdentifierSystem = props().getEncounterIdentifierSystem();
     if (encounterId != null && !encounterId.isBlank()) {
+      log.debug("HL7 ADT contains encounter identifier system={} valuePresent=true", encounterIdentifierSystem);
       Encounter encounter = mapEncounter(terser, triggerEvent, encounterIdentifierSystem, encounterId, patientReference);
       MethodOutcome encounterOutcome = fhirService.upsertEncounterByIdentifier(encounter, encounterIdentifierSystem, encounterId);
       encounterReference = referenceFromOutcome(encounterOutcome, "Encounter", encounterIdentifierSystem, encounterId);
       encounterCreated = Boolean.valueOf(Boolean.TRUE.equals(encounterOutcome.getCreated()));
     }
 
+    log.info("Imported HL7 ADT event=ADT^{} patientReference={} encounterReference={}", triggerEvent, patientReference, encounterReference);
     return new Hl7AdtImportResponse(
         "ADT^" + triggerEvent,
         optional(terser, "MSH-10"),

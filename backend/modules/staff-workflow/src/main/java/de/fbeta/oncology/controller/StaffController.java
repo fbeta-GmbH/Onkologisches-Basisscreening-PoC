@@ -16,6 +16,8 @@ import de.fbeta.oncology.fhir.FhirService;
 import de.fbeta.oncology.model.ScreeningSession;
 import de.fbeta.oncology.service.ScreeningSessionService;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.hl7.fhir.r4.model.Encounter;
 import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Questionnaire;
@@ -36,6 +38,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/staff")
 public class StaffController {
+  private static final Logger log = LoggerFactory.getLogger(StaffController.class);
   private final FhirService fhirService;
   private final ScreeningSessionService screeningSessionService;
   private final AppProperties properties;
@@ -84,6 +87,7 @@ public class StaffController {
         getClass().getClassLoader()
     );
 
+    log.debug("Feature config pdfModulePresent={} isikEnabled={} epaEnabled={} mirthEnabled={}", pdfModulePresent, isikConfigured && isikModulePresent, epaConfigured && epaModulePresent, mirthConfigured && mirthModulePresent);
     return new AppFeatureConfigDto(
         pdfModulePresent,
         isikConfigured && isikModulePresent,
@@ -94,27 +98,32 @@ public class StaffController {
 
   @GetMapping("/patients")
   public List<PatientSummaryDto> searchPatients(@RequestParam(value = "query", required = false) String query) {
+    log.info("GET /api/staff/patients queryPresent={}", query != null && !query.isBlank());
     return fhirService.searchPatients(query);
   }
 
   @GetMapping("/patients/{patientId}")
   public PatientSummaryDto getPatient(@PathVariable("patientId") String patientId) {
+    log.info("GET /api/staff/patients/{}", patientId);
     Patient patient = fhirService.getPatient(patientId);
     return fhirService.toPatientSummary(patient);
   }
 
   @GetMapping("/patients/{patientId}/encounters")
   public List<EncounterDto> getEncounters(@PathVariable("patientId") String patientId) {
+    log.info("GET /api/staff/patients/{}/encounters", patientId);
     return fhirService.getEncountersForPatient("Patient/" + patientId);
   }
 
   @PostMapping("/patients/{patientId}/encounters")
   public EncounterDto createEncounter(@PathVariable("patientId") String patientId, @Valid @RequestBody CreateEncounterRequest request) {
+    log.info("POST /api/staff/patients/{}/encounters", patientId);
     return fhirService.createEncounterForPatient(patientId, request);
   }
 
   @GetMapping("/patients/{patientId}/questionnaire-statuses")
   public List<PatientQuestionnaireStatusDto> getQuestionnaireStatuses(@PathVariable("patientId") String patientId) {
+    log.info("GET /api/staff/patients/{}/questionnaire-statuses", patientId);
     return screeningSessionService.findByPatient(patientId).stream().map(session -> {
       Questionnaire questionnaire = fhirService.getQuestionnaire(session.getQuestionnaireFhirId());
       Encounter encounter = fhirService.getEncounter(session.getEncounterFhirId());
@@ -139,26 +148,31 @@ public class StaffController {
 
   @GetMapping("/questionnaires")
   public List<QuestionnaireSummaryDto> questionnaires() {
+    log.info("GET /api/staff/questionnaires");
     return fhirService.getActiveQuestionnaires();
   }
 
   @PostMapping(value = "/questionnaires/upload", consumes = MediaType.APPLICATION_JSON_VALUE)
   public QuestionnaireSummaryDto uploadQuestionnaire(@RequestBody String questionnaireJson) {
+    log.info("POST /api/staff/questionnaires/upload size={} chars", questionnaireJson == null ? 0 : questionnaireJson.length());
     return fhirService.uploadQuestionnaireJson(questionnaireJson);
   }
 
   @PostMapping("/screening-sessions")
   public CreateScreeningSessionResponse createSession(@Valid @RequestBody CreateScreeningSessionRequest request) {
+    log.info("POST /api/staff/screening-sessions patientId={} encounterId={} questionnaireId={}", request.patientId(), request.encounterId(), request.questionnaireId());
     return screeningSessionService.create(request.patientId(), request.encounterId(), request.questionnaireId());
   }
 
   @GetMapping("/screening-sessions/{id}")
   public ScreeningSessionDto getSession(@PathVariable("id") UUID id) {
+    log.info("GET /api/staff/screening-sessions/{}", id);
     return ScreeningSessionDto.from(screeningSessionService.get(id));
   }
 
   @GetMapping(value = "/screening-sessions/{id}/response", produces = "application/fhir+json")
   public String getResponse(@PathVariable("id") UUID id) {
+    log.info("GET /api/staff/screening-sessions/{}/response", id);
     ScreeningSession session = screeningSessionService.get(id);
     if (session.getQuestionnaireResponseFhirId() == null) {
       throw ApiException.notFound("No QuestionnaireResponse for this ScreeningSession");

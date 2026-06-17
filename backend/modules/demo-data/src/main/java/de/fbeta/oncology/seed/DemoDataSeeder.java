@@ -1,6 +1,8 @@
 package de.fbeta.oncology.seed;
 
 import de.fbeta.oncology.fhir.FhirService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,6 +16,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/dev")
 public class DemoDataSeeder {
+  private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
   private static final String[] GIVEN_NAMES = {"Max", "Anna", "Mia", "Noah", "Lea", "Ben", "Emilia", "Paul", "Sofia", "Leon", "Lina", "Finn", "Marie", "Elias", "Clara", "Jonas", "Nina", "Tim", "Laura", "Felix"};
   private static final String[] FAMILY_NAMES = {"Muster", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Bauer", "Klein", "Wolf", "Neumann", "Schwarz", "Zimmermann", "Braun", "Krüger", "Hartmann"};
   private static final String[] ENCOUNTER_REASONS = {
@@ -33,6 +36,7 @@ public class DemoDataSeeder {
 
   @PostMapping("/seed")
   public Map<String, Object> seed() {
+    log.info("Starting demo data seeding");
     try {
       Random random = new Random();
       String questionnaireId = createBaselineQuestionnaire();
@@ -60,6 +64,7 @@ public class DemoDataSeeder {
         }
       }
 
+      log.info("Demo data seeding completed patientsCreated={} encountersCreated={} questionnaireId={}", patientIds.size(), encounterIds.size(), questionnaireId);
       return Map.of(
           "message", "Demo-Daten wurden erzeugt. Trigger nur per REST: POST /api/dev/seed",
           "patientsCreated", patientIds.size(),
@@ -68,11 +73,14 @@ public class DemoDataSeeder {
           "firstPatientId", patientIds.isEmpty() ? null : patientIds.getFirst()
       );
     } catch (Exception e) {
+      log.info("Demo data seeding failed: {}", e.getMessage());
+      log.debug("Demo data seeding error", e);
       throw new IllegalStateException("Could not seed demo data", e);
     }
   }
 
   private String createBaselineQuestionnaire() {
+    log.debug("Creating baseline questionnaire for demo data");
     Questionnaire questionnaire = new Questionnaire();
     questionnaire.setStatus(Enumerations.PublicationStatus.ACTIVE);
     questionnaire.setTitle("Onkologisches Basisscreening");

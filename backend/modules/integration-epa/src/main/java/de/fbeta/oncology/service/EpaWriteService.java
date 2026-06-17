@@ -8,6 +8,8 @@ import de.fbeta.oncology.dto.EpaWriteResponse;
 import de.fbeta.oncology.exception.ApiException;
 import de.fbeta.oncology.model.ScreeningSession;
 import de.fbeta.oncology.model.ScreeningSessionStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -28,6 +30,7 @@ import java.util.UUID;
 
 @Service
 public class EpaWriteService {
+  private static final Logger log = LoggerFactory.getLogger(EpaWriteService.class);
   private static final String PDF_MEDIA_TYPE = "application/pdf";
   private final PdfReportService pdfReportService;
   private final AppProperties properties;
@@ -46,9 +49,11 @@ public class EpaWriteService {
   }
 
   public EpaWriteResponse writeScreeningPdf(ScreeningSession session) {
+    log.info("Writing screening PDF to ePA sessionId={} questionnaireResponse={}", session.getId(), session.getQuestionnaireResponseFhirId());
     AppProperties.Epa epa = properties.getEpa();
 
     if (!isConfigured(epa)) {
+      log.info("ePA write skipped because configuration is incomplete or disabled");
       throw ApiException.validation(
           "ePA-Senden nicht möglich: Der ePA-Client ist nicht konfiguriert. "
               + "Setze EPA_ENABLED=true, EPA_SERVICE_BASE_URL und EPA_INSURANT_ID."
@@ -63,6 +68,7 @@ public class EpaWriteService {
     }
 
     byte[] pdf = pdfReportService.completedQuestionnairePdf(session);
+    log.debug("Prepared ePA PDF sessionId={} bytes={}", session.getId(), pdf.length);
     String documentEntryUuid = "urn:uuid:" + UUID.randomUUID();
     String fileName = "questionnaire-response-" + session.getId() + ".pdf";
     String title = epa.getDocumentTitlePrefix() + " " + session.getId();
@@ -110,6 +116,7 @@ public class EpaWriteService {
     String requestJson;
     try {
       requestJson = objectMapper.writeValueAsString(request);
+      log.debug("Serialized ePA request fileName={} requestBytes={}", fileName, requestJson.getBytes(StandardCharsets.UTF_8).length);
     } catch (JsonProcessingException e) {
       throw ApiException.validation("Could not serialize ePA document request");
     }
@@ -122,6 +129,7 @@ public class EpaWriteService {
         .build();
 
     try {
+      log.info("Calling ePA service url={}{} documentEntryUuid={}", serviceBaseUrl, writePath, documentEntryUuid);
       restClient.post()
           .uri(writePath)
           .contentType(MediaType.APPLICATION_JSON)
@@ -136,6 +144,7 @@ public class EpaWriteService {
               body = "";
             }
 
+            log.info("ePA service returned HTTP error status={} documentEntryUuid={}", res.getStatusCode().value(), documentEntryUuid);
             String message = "ePA service returned HTTP " + res.getStatusCode().value();
             if (!body.isBlank()) {
               message += ": " + body;
@@ -145,6 +154,7 @@ public class EpaWriteService {
           })
           .toBodilessEntity();
 
+      log.info("ePA service accepted PDF sessionId={} documentEntryUuid={}", session.getId(), documentEntryUuid);
       return new EpaWriteResponse(
           "SUCCESS",
           "PDF report was handed over to the ePA service",
@@ -152,6 +162,8 @@ public class EpaWriteService {
           session.getQuestionnaireResponseFhirId()
       );
     } catch (RestClientException e) {
+      log.info("Could not reach ePA service url={}{}", serviceBaseUrl, writePath);
+      log.debug("ePA service call failed", e);
       throw ApiException.upstream(
           "Could not reach ePA service at "
               + serviceBaseUrl

@@ -11,6 +11,8 @@ import de.fbeta.oncology.fhir.FhirService;
 import de.fbeta.oncology.model.ScreeningSession;
 import de.fbeta.oncology.model.ScreeningSessionStatus;
 import de.fbeta.oncology.service.PdfReportService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.hl7.fhir.r4.model.Attachment;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
@@ -28,6 +30,7 @@ import java.util.UUID;
 
 @Service
 public class IsikDocumentExchangeService {
+  private static final Logger log = LoggerFactory.getLogger(IsikDocumentExchangeService.class);
   private final FhirContext fhirContext;
   private final FhirService fhirService;
   private final PdfReportService pdfReportService;
@@ -48,9 +51,11 @@ public class IsikDocumentExchangeService {
   }
 
   public IsikDocumentPublishResponse publishScreeningPdf(ScreeningSession session) {
+    log.info("Publishing screening PDF as ISiK DocumentReference sessionId={} questionnaireResponse={}", session.getId(), session.getQuestionnaireResponseFhirId());
     AppProperties.IsikDocumentExchange config = properties.getIsikDocumentExchange();
 
     if (!isConfigured(config)) {
+      log.info("ISiK publish skipped because configuration is incomplete or disabled");
       throw ApiException.validation(
           "ISiK-Dokumentenaustausch ist deaktiviert oder nicht vollständig konfiguriert. "
               + "Setze ISIK_DOCUMENT_EXCHANGE_ENABLED=true und ISIK_DOCUMENT_SERVER_BASE_URL."
@@ -67,18 +72,21 @@ public class IsikDocumentExchangeService {
     QuestionnaireResponse questionnaireResponse =
         fhirService.getQuestionnaireResponse(session.getQuestionnaireResponseFhirId());
     byte[] pdf = pdfReportService.completedQuestionnairePdf(session);
+    log.debug("Prepared ISiK PDF sessionId={} bytes={}", session.getId(), pdf.length);
     DocumentReference documentReference = buildDocumentReference(session, questionnaireResponse, pdf, config);
 
     String baseUrl = stripTrailingSlash(config.getServerBaseUrl());
     IGenericClient documentServerClient = fhirContext.newRestfulGenericClient(baseUrl);
 
     try {
+      log.info("Calling ISiK document server baseUrl={} sessionId={}", baseUrl, session.getId());
       MethodOutcome outcome = documentServerClient
           .create()
           .resource(documentReference)
           .execute();
 
       String documentReferenceId = "DocumentReference/" + outcome.getId().getIdPart();
+      log.info("Published ISiK DocumentReference id={} sessionId={}", documentReferenceId, session.getId());
       return new IsikDocumentPublishResponse(
           "SUCCESS",
           "PDF wurde als ISiK DocumentReference veröffentlicht.",
@@ -87,10 +95,14 @@ public class IsikDocumentExchangeService {
           baseUrl
       );
     } catch (BaseServerResponseException e) {
+      log.info("ISiK document server returned HTTP {}", e.getStatusCode());
+      log.debug("ISiK document server error", e);
       throw ApiException.upstream(
           "ISiK-Dokumentenserver hat HTTP " + e.getStatusCode() + " zurückgegeben: " + safeMessage(e)
       );
     } catch (RuntimeException e) {
+      log.info("Could not reach ISiK document server baseUrl={}", baseUrl);
+      log.debug("ISiK document server call failed", e);
       throw ApiException.upstream(
           "ISiK-Dokumentenserver unter " + baseUrl + " konnte nicht erreicht werden: " + rootCauseMessage(e)
       );
@@ -105,6 +117,7 @@ public class IsikDocumentExchangeService {
   ) {
     Instant now = clock.instant();
     String title = config.getDocumentTitlePrefix() + " " + session.getId();
+    log.debug("Building ISiK DocumentReference sessionId={} title={}", session.getId(), title);
 
     DocumentReference documentReference = new DocumentReference();
     documentReference.setStatus(Enumerations.DocumentReferenceStatus.CURRENT);

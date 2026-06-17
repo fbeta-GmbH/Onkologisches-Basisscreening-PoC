@@ -15,6 +15,8 @@ import org.apache.pdfbox.pdmodel.graphics.color.PDOutputIntent;
 import org.apache.xmpbox.XMPMetadata;
 import org.apache.xmpbox.schema.PDFAIdentificationSchema;
 import org.apache.xmpbox.xml.XmpSerializer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DateTimeType;
@@ -51,6 +53,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class PdfReportService {
+  private static final Logger log = LoggerFactory.getLogger(PdfReportService.class);
   private final FhirService fhirService;
 
   public PdfReportService(FhirService fhirService) {
@@ -58,6 +61,7 @@ public class PdfReportService {
   }
 
   public byte[] completedQuestionnairePdf(ScreeningSession session) {
+    log.info("Rendering completed questionnaire PDF sessionId={} questionnaireResponse={}", session.getId(), session.getQuestionnaireResponseFhirId());
     Patient patient = fhirService.getPatient(session.getPatientFhirId());
     Encounter encounter = fhirService.getEncounter(session.getEncounterFhirId());
     Questionnaire questionnaire = fhirService.getQuestionnaire(session.getQuestionnaireFhirId());
@@ -66,9 +70,13 @@ public class PdfReportService {
     );
 
     try {
-      return new ClinicalQuestionnairePdfRenderer()
+      byte[] pdf = new ClinicalQuestionnairePdfRenderer()
           .render(new ReportData(patient, encounter, questionnaire, response, session));
+      log.info("Rendered completed questionnaire PDF sessionId={} bytes={}", session.getId(), pdf.length);
+      return pdf;
     } catch (Exception e) {
+      log.info("Could not render PDF/A report sessionId={}", session.getId());
+      log.debug("PDF/A rendering failed", e);
       throw new IllegalStateException("Could not render PDF/A report", e);
     }
   }
@@ -107,6 +115,7 @@ public class PdfReportService {
     private int pageNumber;
 
     byte[] render(ReportData data) throws Exception {
+      log.debug("Starting PDF renderer sessionId={} responseItems={}", data.session().getId(), data.response().getItem().size());
       document = new PDDocument();
       document.setVersion(1.7f);
 
@@ -124,6 +133,7 @@ public class PdfReportService {
       document.save(out);
       document.close();
 
+      log.debug("Finished PDF renderer sessionId={} pages={} bytes={}", data.session().getId(), pageNumber, out.size());
       return out.toByteArray();
     }
 
