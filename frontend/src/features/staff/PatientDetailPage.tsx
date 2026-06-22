@@ -1,12 +1,12 @@
 import { type FormEvent, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { getScreeningResponsePdfUrl } from '../../api/staffApi';
 import { useCreateEncounter, useEncounters, usePatient, usePatientQuestionnaireStatuses } from '../../api/hooks';
 import { Loading } from '../../components/Loading';
 import { ErrorBox } from '../../components/ErrorBox';
 import { toLogicalId } from '../../utils/fhirId';
 import type { Encounter, PatientQuestionnaireStatus, ScreeningStatus } from '../../types/domain';
+import { ScreeningResultActions } from './ScreeningResultActions';
 
 const statusLabel: Record<ScreeningStatus, string> = {
   CREATED: 'Offen',
@@ -49,14 +49,16 @@ function findStatusForEncounter(encounter: Encounter, items: PatientQuestionnair
 }
 
 function QuestionnaireAction({ item }: { item: PatientQuestionnaireStatus }) {
+  const isCompleted = item.status === 'COMPLETED';
+
   return (
-    <div className="status-actions">
+    <div className={`status-actions${isCompleted ? ' status-actions-completed' : ''}`}>
       <span className={`badge badge-${item.status.toLowerCase()}`}>{statusLabel[item.status] ?? item.status}</span>
-      {item.status === 'COMPLETED' && (
-        <a className="button" href={getScreeningResponsePdfUrl(item.screeningSessionId)}>PDF herunterladen</a>
-      )}
-      {item.status === 'COMPLETED' && (
-        <Link className="button secondary" to={`/staff/screenings/${item.screeningSessionId}/response`}>FHIR ansehen</Link>
+      {isCompleted && (
+        <ScreeningResultActions
+          screeningSessionId={item.screeningSessionId}
+          className="patient-result-actions"
+        />
       )}
     </div>
   );
@@ -187,10 +189,14 @@ export function PatientDetailPage() {
       <ul className="list compact-list encounter-list">
         {(encounters.data ?? []).map(encounter => {
           const item = findStatusForEncounter(encounter, questionnaireStatuses);
+          const itemClassName = [
+            'encounter-list-item',
+            item?.status === 'COMPLETED' ? 'encounter-list-item-completed' : ''
+          ].filter(Boolean).join(' ');
 
           return (
-            <li key={encounter.id}>
-              <div>
+            <li key={encounter.id} className={itemClassName}>
+              <div className="encounter-list-content">
                 <div><strong>{item?.questionnaireTitle ?? encounter.reason ?? encounter.type ?? 'Encounter'}</strong></div>
                 <div className="meta">
                   {formatEncounterStatus(encounter.status)} · {encounter.type ?? 'Typ unbekannt'} · {encounter.id}
@@ -212,8 +218,11 @@ export function PatientDetailPage() {
         })}
 
         {orphanStatuses.map(item => (
-          <li key={item.screeningSessionId}>
-            <div>
+          <li
+            key={item.screeningSessionId}
+            className={`encounter-list-item${item.status === 'COMPLETED' ? ' encounter-list-item-completed' : ''}`}
+          >
+            <div className="encounter-list-content">
               <div><strong>{item.questionnaireTitle} {item.questionnaireVersion ?? ''}</strong></div>
               <div className="meta">{item.encounterReason ?? 'Encounter'} · {item.encounterId}</div>
               <div className="meta">Session/{item.screeningSessionId} · Erstellt: {formatDate(item.createdAt)} · Abgeschlossen: {formatDate(item.completedAt)}</div>
