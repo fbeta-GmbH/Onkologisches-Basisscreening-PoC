@@ -1,0 +1,26 @@
+plugins {
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation project(':modules:core')
+    implementation project(':modules:fhir-r4-client')
+    implementation project(':modules:screening-core')
+    implementation project(':modules:questionnaire-core')
+    implementation project(':modules:staff-workflow')
+    implementation project(':modules:patient-form-api')
+
+    // Kundenfähige optionale Produktmodule. Für kundenspezifische Builds nur die gekauften Module einbinden.
+    implementation project(':modules:pdf-reporting')
+    implementation project(':modules:integration-hl7-adt')
+    implementation project(':modules:integration-isik-document')
+    implementation project(':modules:integration-epa')
+    implementation project(':modules:demo-data')
+
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.mockito:mockito-core'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

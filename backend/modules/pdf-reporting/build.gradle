@@ -1,0 +1,8 @@
+dependencies {
+    api project(':modules:core')
+    api project(':modules:fhir-r4-client')
+    api project(':modules:screening-core')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.apache.pdfbox:pdfbox:3.0.3'
+    implementation 'org.apache.pdfbox:xmpbox:3.0.3'
+}

@@ -1,0 +1,7 @@
+dependencies {
+    api project(':modules:core')
+    api "ca.uhn.hapi.fhir:hapi-fhir-base:${rootProject.ext.hapiFhirVersion}"
+    api "ca.uhn.hapi.fhir:hapi-fhir-structures-r4:${rootProject.ext.hapiFhirVersion}"
+    api "ca.uhn.hapi.fhir:hapi-fhir-client:${rootProject.ext.hapiFhirVersion}"
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+}

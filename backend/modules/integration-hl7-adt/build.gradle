@@ -1,0 +1,7 @@
+dependencies {
+    implementation project(':modules:core')
+    implementation project(':modules:fhir-r4-client')
+    implementation "ca.uhn.hapi:hapi-base:${rootProject.ext.hapiHl7v2Version}"
+    implementation "ca.uhn.hapi:hapi-structures-v25:${rootProject.ext.hapiHl7v2Version}"
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+}

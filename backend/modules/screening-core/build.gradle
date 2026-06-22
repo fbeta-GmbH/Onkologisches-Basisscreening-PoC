@@ -1,0 +1,5 @@
+dependencies {
+    api project(':modules:core')
+    api project(':modules:fhir-r4-client')
+    implementation 'org.springframework:spring-context'
+}

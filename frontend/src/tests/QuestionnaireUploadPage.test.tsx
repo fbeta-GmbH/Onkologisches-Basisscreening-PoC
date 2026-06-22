@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -29,7 +29,7 @@ describe('QuestionnaireUploadPage', () => {
     renderPage();
     const textarea = screen.getByLabelText('Questionnaire JSON');
     await userEvent.clear(textarea);
-    await userEvent.type(textarea, '{"resourceType":"Patient"}');
+    fireEvent.change(textarea, { target: { value: '{"resourceType":"Patient"}' } });
     await userEvent.click(screen.getByRole('button', { name: /Questionnaire hochladen/i }));
     expect(await screen.findByText(/resourceType "Questionnaire"/i)).toBeInTheDocument();
     expect(mutate).not.toHaveBeenCalled();

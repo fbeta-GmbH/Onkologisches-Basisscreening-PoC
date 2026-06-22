@@ -260,7 +260,7 @@ export function CreateScreeningPage() {
             <span className="kicker">FHIR</span>
             <h2>Questionnaire hinzufügen</h2>
             <p className="muted">
-              FHIR-R4-Questionnaire als JSON hochladen. Danach ist es oben direkt auswählbar.
+              FHIR-R4-Questionnaire als JSON hochladen. Nach kurzer Zeit steht das Questionnaire für die Auswahl zur Verfügung.
             </p>
           </div>
         </div>

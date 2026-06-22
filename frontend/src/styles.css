@@ -344,7 +344,39 @@ pre {
 .encounter-form label { margin-top: 0; }
 .form-actions { display: flex; align-items: end; margin-bottom: 16px; }
 .encounter-form .error, .encounter-form .success { grid-column: 1 / -1; }
-.encounter-list { margin-top: 8px; }
+.encounter-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.encounter-list .encounter-list-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 20px;
+  align-items: center;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+.encounter-list .encounter-list-item-completed {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--surface-soft) 100%);
+}
+.encounter-list-content { min-width: 0; }
+.encounter-list-content .meta { overflow-wrap: anywhere; }
+.status-actions-completed {
+  display: grid;
+  gap: 10px;
+  justify-content: stretch;
+  justify-items: start;
+  width: 100%;
+}
+.status-actions-completed .patient-result-actions { width: 100%; }
+.status-actions-completed .result-action-row { justify-content: flex-start; }
 
 .screening-create-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .screening-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 22px; }
@@ -471,4 +503,46 @@ pre {
 @media (max-width: 720px) {
   .hero-card { padding: 18px; }
   .overview-card { border-radius: 16px; }
+}
+
+@media (max-width: 720px) {
+  .encounter-list .encounter-list-item {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+}
+
+.result-action-group {
+  display: grid;
+  gap: 10px;
+  align-items: start;
+}
+
+.result-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.result-action-row .result-action {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.result-action-row .result-action:hover {
+  background: var(--primary-hover);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.result-action-meta {
+  display: grid;
+  gap: 4px;
+}
+
+.result-action-meta .meta {
+  margin: 0;
 }

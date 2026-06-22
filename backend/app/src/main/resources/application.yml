@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+app:
+  fhir-server-base-url: ${FHIR_SERVER_BASE_URL:http://localhost:8081/fhir}
+  public-frontend-url: ${APP_PUBLIC_FRONTEND_URL:http://localhost:5173}
+  token-ttl-minutes: ${APP_TOKEN_TTL_MINUTES:120}
+  epa:
+    enabled: ${EPA_ENABLED:false}
+    service-base-url: ${EPA_SERVICE_BASE_URL:}
+    write-document-path: ${EPA_WRITE_DOCUMENT_PATH:/documents}
+    insurant-id: ${EPA_INSURANT_ID:}
+    document-title-prefix: ${EPA_DOCUMENT_TITLE_PREFIX:Onkologisches Basisscreening PDF-Bericht}
+
+  isik-document-exchange:
+    enabled: ${ISIK_DOCUMENT_EXCHANGE_ENABLED:false}
+    server-base-url: ${ISIK_DOCUMENT_SERVER_BASE_URL:}
+    document-title-prefix: ${ISIK_DOCUMENT_TITLE_PREFIX:Onkologisches Basisscreening}
+    master-identifier-system: ${ISIK_DOCUMENT_MASTER_IDENTIFIER_SYSTEM:urn:ietf:rfc:3986}
+    document-type-text: ${ISIK_DOCUMENT_TYPE_TEXT:Onkologisches Basisscreening}
+    document-category-text: ${ISIK_DOCUMENT_CATEGORY_TEXT:Befundbericht}
+
+  mirth-integration:
+    enabled: ${MIRTH_INTEGRATION_ENABLED:false}
+    shared-secret: ${MIRTH_INTEGRATION_SHARED_SECRET:}
+    patient-identifier-system: ${MIRTH_PATIENT_IDENTIFIER_SYSTEM:https://example.org/kis/patient-id}
+    encounter-identifier-system: ${MIRTH_ENCOUNTER_IDENTIFIER_SYSTEM:https://example.org/kis/encounter-id}
+    default-assigning-authority: ${MIRTH_DEFAULT_ASSIGNING_AUTHORITY:KIS}
+
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    de.fbeta.oncology: ${LOG_LEVEL_APP:DEBUG}
+    ca.uhn.fhir: ${LOG_LEVEL_HAPI_FHIR:INFO}

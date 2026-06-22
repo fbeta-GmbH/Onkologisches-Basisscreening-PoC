@@ -1,5 +1,9 @@
 /backend/build/
+/backend/*/build/
+/backend/modules/*/build/
+/backend/modules/*/.gradle/
 /backend/.gradle/
+backend/app/.gradle
 /frontend/node_modules/
 /frontend/dist/
 .env
@@ -7,4 +11,10 @@
 **/*.pem
 **/*.p12
 
-.idea/**
+.idea/**.env-backup
+**/__pycache__/
+**/*.pyc
+frontend/tsconfig.tsbuildinfo
+
+.idea
+epa3-service/data/

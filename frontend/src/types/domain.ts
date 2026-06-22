@@ -131,6 +131,8 @@ export interface IsikDocumentPublishResponse {
 }
 
 export interface AppFeatureConfig {
+  pdfReportingEnabled: boolean;
   isikDocumentExchangeEnabled: boolean;
+  epaExportEnabled: boolean;
   mirthIntegrationEnabled: boolean;
 }

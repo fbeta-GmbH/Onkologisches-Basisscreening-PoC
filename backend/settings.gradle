@@ -11,3 +11,16 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = 'oncology-screening-backend'
+
+include 'app'
+include 'modules:core'
+include 'modules:fhir-r4-client'
+include 'modules:screening-core'
+include 'modules:questionnaire-core'
+include 'modules:staff-workflow'
+include 'modules:patient-form-api'
+include 'modules:pdf-reporting'
+include 'modules:integration-hl7-adt'
+include 'modules:integration-isik-document'
+include 'modules:integration-epa'
+include 'modules:demo-data'
