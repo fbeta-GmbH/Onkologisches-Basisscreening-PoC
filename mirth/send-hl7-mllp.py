@@ -29,8 +29,8 @@ def main() -> int:
         print(f"No .hl7 sample files found in {samples_dir}", file=sys.stderr)
         return 2
 
-    deadline = time.time() + retry_seconds
     for path in files:
+        deadline = time.time() + retry_seconds
         while True:
             try:
                 send(path)

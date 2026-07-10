@@ -1,0 +1,2427 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "qst-onko-basisscreening-tx-full-coded-lhc-preview",
+  "url": "https://fbeta.de/fhir/Questionnaire/qst-onko-basisscreening-tx-full-coded-lhc-preview",
+  "version": "0.2.0",
+  "status": "active",
+  "experimental": true,
+  "name": "OnkologischesBasisscreeningLhcPreview",
+  "title": "Kombinierter Patientenfragebogen - Onkologisches Basisscreening (TX-codiert) (LHC preview, inline answerOption)",
+  "subjectType": [
+    "Patient"
+  ],
+  "date": "2026-07-01",
+  "publisher": "fbeta",
+  "description": "FHIR R4 Questionnaire für das onkologische Basisscreening. Deutsche Originaltexte mit Übersetzungen über die FHIR translation-Extension für en und tr.",
+  "item": [
+    {
+      "linkId": "intro",
+      "text": "Sehr geehrte Patientin, sehr geehrter Patient,\n\nmit diesem Fragebogen möchten wir frühzeitig erfassen, ob bei Ihnen Unterstützungsbedarf in den Bereichen Ernährung, körperliche Beschwerden, seelische Belastung sowie psychosoziale oder sozialrechtliche Beratung besteht.\n\nBitte beantworten Sie die folgenden Fragen so, wie es Ihrer aktuellen Situation am besten entspricht. Es gibt keine richtigen oder falschen Antworten. Ihre Angaben helfen dem Behandlungsteam, passende Unterstützungsangebote gezielt anzusprechen.",
+      "type": "display",
+      "_text": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "en"
+              },
+              {
+                "url": "content",
+                "valueString": "Dear patient,\n\nWith this questionnaire, we would like to identify at an early stage whether you need support in the areas of nutrition, physical symptoms, emotional distress, and psychosocial or social-law counselling.\n\nPlease answer the following questions according to your current situation. There are no right or wrong answers. Your responses help the treatment team address suitable support options in a targeted way."
+              }
+            ]
+          },
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "tr"
+              },
+              {
+                "url": "content",
+                "valueString": "Sayın hasta,\n\nBu anketle beslenme, fiziksel şikâyetler, ruhsal zorlanma ve psikososyal veya sosyal hukuk danışmanlığı alanlarında desteğe ihtiyacınız olup olmadığını erken dönemde belirlemek istiyoruz.\n\nLütfen aşağıdaki soruları mevcut durumunuza en uygun şekilde yanıtlayın. Doğru veya yanlış cevap yoktur. Verdiğiniz bilgiler, tedavi ekibinin uygun destek seçeneklerini hedefli şekilde ele almasına yardımcı olur."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "linkId": "nutrition",
+      "text": "1. Ernährung / Risiko für Mangelernährung",
+      "type": "group",
+      "code": [
+        {
+          "system": "http://loinc.org",
+          "code": "98967-3"
+        }
+      ],
+      "item": [
+        {
+          "linkId": "nutrition.intro",
+          "text": "Die folgenden Fragen beziehen sich auf Ihr aktuelles Gewicht, mögliche Gewichtsveränderungen und Ihre Nahrungsaufnahme. Ihre Angaben helfen dabei einzuschätzen, ob ein Risiko für Mangelernährung besteht oder ob eine ernährungsmedizinische Beratung sinnvoll sein kann.",
+          "type": "display",
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "The following questions refer to your current weight, possible weight changes and your food intake. Your responses help assess whether there is a risk of malnutrition or whether nutritional counselling may be useful."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Aşağıdaki sorular mevcut kilonuz, olası kilo değişiklikleri ve besin alımınızla ilgilidir. Verdiğiniz bilgiler, yetersiz beslenme riski olup olmadığını veya beslenme danışmanlığının yararlı olup olmayacağını değerlendirmeye yardımcı olur."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "nutrition.height",
+          "text": "Wie groß sind Sie?",
+          "type": "decimal",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "8302-2"
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+              "valueCoding": {
+                "system": "http://unitsofmeasure.org",
+                "code": "cm"
+              }
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How tall are you?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Boyunuz kaç?"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "nutrition.weight.current",
+          "text": "Wie viel wiegen Sie aktuell?",
+          "type": "decimal",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "29463-7"
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+              "valueCoding": {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg"
+              }
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How much do you currently weigh?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Şu anda kaç kilosunuz?"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "nutrition.weight.loss.3m",
+          "text": "Haben Sie innerhalb der letzten 3 Monate ungewollt Gewicht verloren?",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "98969-9"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Have you unintentionally lost weight within the last 3 months?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Son 3 ay içinde istemeden kilo verdiniz mi?"
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "unknown",
+                "display": "Weiß ich nicht"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "nutrition.weight.loss.amount",
+          "text": "Falls ja: Wie viele Kilogramm haben Sie ungefähr abgenommen?",
+          "type": "decimal",
+          "required": false,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+              "valueCoding": {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg"
+              }
+            }
+          ],
+          "enableWhen": [
+            {
+              "question": "nutrition.weight.loss.3m",
+              "operator": "=",
+              "answerCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "If yes: approximately how many kilograms have you lost?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Evet ise: Yaklaşık kaç kilogram verdiniz?"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "nutrition.intake.reduced.1w",
+          "text": "Haben Sie in der letzten Woche weniger gegessen als üblich?",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "98970-7"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Have you eaten less than usual during the last week?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Son bir hafta içinde normalden daha az yemek yediniz mi?"
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "intake-no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "intake-slightly-reduced",
+                "display": "Ja, etwas weniger"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "intake-significantly-reduced",
+                "display": "Ja, deutlich weniger"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "intake-almost-nothing",
+                "display": "Ja, fast nichts"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "unknown",
+                "display": "Weiß ich nicht"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "nutrition.age.70plus",
+          "text": "Sind Sie 70 Jahre oder älter?",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Are you 70 years old or older?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "70 yaşında veya daha büyük müsünüz?"
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "nutrition.assessment-note",
+          "text": "Hinweis zur Bewertung: Die endgültige Bewertung des Ernährungsrisikos kann zusätzlich medizinische Informationen benötigen, insbesondere zur Krankheitsschwere. Diese Bewertung erfolgt durch das Behandlungsteam oder automatisiert anhand der erfassten Daten.",
+          "type": "display",
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Assessment note: The final assessment of nutritional risk may require additional medical information, especially on disease severity. This assessment is performed by the treatment team or automatically based on the collected data."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Değerlendirme notu: Beslenme riskinin nihai değerlendirmesi, özellikle hastalığın şiddetiyle ilgili ek tıbbi bilgiler gerektirebilir. Bu değerlendirme tedavi ekibi tarafından veya toplanan verilere göre otomatik olarak yapılır."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "_text": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "en"
+              },
+              {
+                "url": "content",
+                "valueString": "1. Nutrition / Risk of malnutrition"
+              }
+            ]
+          },
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "tr"
+              },
+              {
+                "url": "content",
+                "valueString": "1. Beslenme / Yetersiz beslenme riski"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "linkId": "midos",
+      "text": "2. MIDOS2 / Aktuelle Beschwerden",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "midos.intro",
+          "text": "Bitte kreuzen Sie an, wie stark Ihre Beschwerden heute sind.\n\nAntwortskala für die folgenden Beschwerden: 0 = keine, 1 = leichte, 2 = mittlere, 3 = starke.",
+          "type": "display",
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Please indicate how severe your symptoms are today.\n\nAnswer scale for the following symptoms: 0 = none, 1 = mild, 2 = moderate, 3 = severe."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Lütfen bugün şikâyetlerinizin ne kadar şiddetli olduğunu işaretleyin.\n\nAşağıdaki şikâyetler için yanıt ölçeği: 0 = yok, 1 = hafif, 2 = orta, 3 = şiddetli."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "midos.pain",
+          "text": "Wie stark sind Ihre Schmerzen heute? 0 = keine Schmerzen, 1 = leichte Schmerzen, 2 = mittlere Schmerzen, 3 = starke Schmerzen.",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "112494-0"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your pain today? 0 = no pain, 1 = mild pain, 2 = moderate pain, 3 = severe pain."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün ağrınız ne kadar şiddetli? 0 = ağrı yok, 1 = hafif ağrı, 2 = orta düzeyde ağrı, 3 = şiddetli ağrı."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.nausea",
+          "text": "Wie stark ist Ihre Übelkeit heute? 0 = keine Übelkeit, 1 = leichte Übelkeit, 2 = mittlere Übelkeit, 3 = starke Übelkeit.",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "112497-3"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your nausea today? 0 = no nausea, 1 = mild nausea, 2 = moderate nausea, 3 = severe nausea."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün bulantınız ne kadar şiddetli? 0 = bulantı yok, 1 = hafif bulantı, 2 = orta düzeyde bulantı, 3 = şiddetli bulantı."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.vomiting",
+          "text": "Wie stark ist Ihr Erbrechen heute? 0 = kein Erbrechen, 1 = leichtes Erbrechen, 2 = mittleres Erbrechen, 3 = starkes Erbrechen.",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your vomiting today? 0 = no vomiting, 1 = mild vomiting, 2 = moderate vomiting, 3 = severe vomiting."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün kusmanız ne kadar şiddetli? 0 = kusma yok, 1 = hafif kusma, 2 = orta düzeyde kusma, 3 = şiddetli kusma."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.dyspnea",
+          "text": "Wie stark ist Ihre Luftnot heute? 0 = keine Luftnot, 1 = leichte Luftnot, 2 = mittlere Luftnot, 3 = starke Luftnot.",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "112499-9"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your shortness of breath today? 0 = no shortness of breath, 1 = mild shortness of breath, 2 = moderate shortness of breath, 3 = severe shortness of breath."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün nefes darlığınız ne kadar şiddetli? 0 = nefes darlığı yok, 1 = hafif nefes darlığı, 2 = orta düzeyde nefes darlığı, 3 = şiddetli nefes darlığı."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.constipation",
+          "text": "Wie stark ist Ihre Verstopfung heute? 0 = keine Verstopfung, 1 = leichte Verstopfung, 2 = mittlere Verstopfung, 3 = starke Verstopfung.",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your constipation today? 0 = no constipation, 1 = mild constipation, 2 = moderate constipation, 3 = severe constipation."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün kabızlığınız ne kadar şiddetli? 0 = kabızlık yok, 1 = hafif kabızlık, 2 = orta düzeyde kabızlık, 3 = şiddetli kabızlık."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.weakness",
+          "text": "Wie stark ist Ihre Schwäche heute? 0 = keine Schwäche, 1 = leichte Schwäche, 2 = mittlere Schwäche, 3 = starke Schwäche.",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your weakness today? 0 = no weakness, 1 = mild weakness, 2 = moderate weakness, 3 = severe weakness."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün halsizliğiniz ne kadar şiddetli? 0 = halsizlik yok, 1 = hafif halsizlik, 2 = orta düzeyde halsizlik, 3 = şiddetli halsizlik."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.appetite_loss",
+          "text": "Wie stark ist Ihr Appetitmangel heute? 0 = kein Appetitmangel, 1 = leichter Appetitmangel, 2 = mittlerer Appetitmangel, 3 = starker Appetitmangel.",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "112498-1"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your loss of appetite today? 0 = no loss of appetite, 1 = mild loss of appetite, 2 = moderate loss of appetite, 3 = severe loss of appetite."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün iştahsızlığınız ne kadar şiddetli? 0 = iştahsızlık yok, 1 = hafif iştahsızlık, 2 = orta düzeyde iştahsızlık, 3 = şiddetli iştahsızlık."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.tiredness",
+          "text": "Wie stark ist Ihre Müdigkeit heute? 0 = keine Müdigkeit, 1 = leichte Müdigkeit, 2 = mittlere Müdigkeit, 3 = starke Müdigkeit.",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "112495-7"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your tiredness today? 0 = no tiredness, 1 = mild tiredness, 2 = moderate tiredness, 3 = severe tiredness."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün yorgunluğunuz ne kadar şiddetli? 0 = yorgunluk yok, 1 = hafif yorgunluk, 2 = orta düzeyde yorgunluk, 3 = şiddetli yorgunluk."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.depression",
+          "text": "Wie stark ist Ihre Depressivität heute? 0 = keine Depressivität, 1 = leichte Depressivität, 2 = mittlere Depressivität, 3 = starke Depressivität.",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "112500-4"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your depression today? 0 = no depression, 1 = mild depression, 2 = moderate depression, 3 = severe depression."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün depresifliğiniz ne kadar şiddetli? 0 = depresiflik yok, 1 = hafif depresiflik, 2 = orta düzeyde depresiflik, 3 = şiddetli depresiflik."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.anxiety",
+          "text": "Wie stark ist Ihre Angst heute? 0 = keine Angst, 1 = leichte Angst, 2 = mittlere Angst, 3 = starke Angst.",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "112501-2"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How severe is your anxiety today? 0 = no anxiety, 1 = mild anxiety, 2 = moderate anxiety, 3 = severe anxiety."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün kaygınız ne kadar şiddetli? 0 = kaygı yok, 1 = hafif kaygı, 2 = orta düzeyde kaygı, 3 = şiddetli kaygı."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-0",
+                "display": "Keine"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-1",
+                "display": "Leicht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-2",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "severity-3",
+                "display": "Stark"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.other1",
+          "text": "Andere Beschwerden 1",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "midos.other1.text",
+              "text": "Gibt es eine weitere Beschwerde, die Sie angeben möchten?",
+              "type": "string",
+              "required": false,
+              "_text": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                    "extension": [
+                      {
+                        "url": "lang",
+                        "valueCode": "en"
+                      },
+                      {
+                        "url": "content",
+                        "valueString": "Is there another symptom you would like to report?"
+                      }
+                    ]
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                    "extension": [
+                      {
+                        "url": "lang",
+                        "valueCode": "tr"
+                      },
+                      {
+                        "url": "content",
+                        "valueString": "Belirtmek istediğiniz başka bir şikâyet var mı?"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "linkId": "midos.other1.intensity",
+              "text": "Falls ja: Wie stark ist diese Beschwerde heute? 0 = keine, 1 = leichte, 2 = mittlere, 3 = starke.",
+              "type": "choice",
+              "required": false,
+              "enableWhen": [
+                {
+                  "question": "midos.other1.text",
+                  "operator": "exists",
+                  "answerBoolean": true
+                }
+              ],
+              "_text": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                    "extension": [
+                      {
+                        "url": "lang",
+                        "valueCode": "en"
+                      },
+                      {
+                        "url": "content",
+                        "valueString": "If yes: how severe is this symptom today? 0 = none, 1 = mild, 2 = moderate, 3 = severe."
+                      }
+                    ]
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                    "extension": [
+                      {
+                        "url": "lang",
+                        "valueCode": "tr"
+                      },
+                      {
+                        "url": "content",
+                        "valueString": "Evet ise: Bu şikâyet bugün ne kadar şiddetli? 0 = yok, 1 = hafif, 2 = orta, 3 = şiddetli."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                    "code": "severity-0",
+                    "display": "Keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                    "code": "severity-1",
+                    "display": "Leicht"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                    "code": "severity-2",
+                    "display": "Mittel"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                    "code": "severity-3",
+                    "display": "Stark"
+                  }
+                }
+              ]
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Other symptoms 1"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Diğer şikâyetler 1"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "midos.other2",
+          "text": "Andere Beschwerden 2",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "midos.other2.text",
+              "text": "Gibt es eine weitere Beschwerde, die Sie angeben möchten?",
+              "type": "string",
+              "required": false,
+              "_text": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                    "extension": [
+                      {
+                        "url": "lang",
+                        "valueCode": "en"
+                      },
+                      {
+                        "url": "content",
+                        "valueString": "Is there another symptom you would like to report?"
+                      }
+                    ]
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                    "extension": [
+                      {
+                        "url": "lang",
+                        "valueCode": "tr"
+                      },
+                      {
+                        "url": "content",
+                        "valueString": "Belirtmek istediğiniz başka bir şikâyet var mı?"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "linkId": "midos.other2.intensity",
+              "text": "Falls ja: Wie stark ist diese Beschwerde heute? 0 = keine, 1 = leichte, 2 = mittlere, 3 = starke.",
+              "type": "choice",
+              "required": false,
+              "enableWhen": [
+                {
+                  "question": "midos.other2.text",
+                  "operator": "exists",
+                  "answerBoolean": true
+                }
+              ],
+              "_text": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                    "extension": [
+                      {
+                        "url": "lang",
+                        "valueCode": "en"
+                      },
+                      {
+                        "url": "content",
+                        "valueString": "If yes: how severe is this symptom today? 0 = none, 1 = mild, 2 = moderate, 3 = severe."
+                      }
+                    ]
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                    "extension": [
+                      {
+                        "url": "lang",
+                        "valueCode": "tr"
+                      },
+                      {
+                        "url": "content",
+                        "valueString": "Evet ise: Bu şikâyet bugün ne kadar şiddetli? 0 = yok, 1 = hafif, 2 = orta, 3 = şiddetli."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                    "code": "severity-0",
+                    "display": "Keine"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                    "code": "severity-1",
+                    "display": "Leicht"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                    "code": "severity-2",
+                    "display": "Mittel"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                    "code": "severity-3",
+                    "display": "Stark"
+                  }
+                }
+              ]
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Other symptoms 2"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Diğer şikâyetler 2"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "midos.wellbeing",
+          "text": "Bitte kreuzen Sie an, wie Sie sich heute fühlen. 5 = sehr schlecht, 4 = schlecht, 3 = mittel, 2 = gut, 1 = sehr gut.",
+          "type": "choice",
+          "required": false,
+          "code": [
+            {
+              "system": "http://loinc.org",
+              "code": "112502-0"
+            }
+          ],
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Please indicate how you feel today. 5 = very poor, 4 = poor, 3 = fair, 2 = good, 1 = very good."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Lütfen bugün kendinizi nasıl hissettiğinizi işaretleyin. 5 = çok kötü, 4 = kötü, 3 = orta, 2 = iyi, 1 = çok iyi."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "wellbeing-5",
+                "display": "Sehr schlecht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "wellbeing-4",
+                "display": "Schlecht"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "wellbeing-3",
+                "display": "Mittel"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "wellbeing-2",
+                "display": "Gut"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "wellbeing-1",
+                "display": "Sehr gut"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "midos.comments",
+          "text": "Möchten Sie uns noch etwas mitteilen?",
+          "type": "text",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Would you like to tell us anything else?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bize başka bir şey söylemek ister misiniz?"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "_text": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "en"
+              },
+              {
+                "url": "content",
+                "valueString": "2. MIDOS2 / Current symptoms"
+              }
+            ]
+          },
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "tr"
+              },
+              {
+                "url": "content",
+                "valueString": "2. MIDOS2 / Güncel şikâyetler"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "linkId": "distress",
+      "text": "3. Distress-Thermometer / Seelische Belastung",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "distress.intro",
+          "text": "Bitte wählen Sie auf einer Skala von 0 bis 10 die Zahl aus, die am besten beschreibt, wie stark Sie sich in der vergangenen Woche einschließlich heute belastet gefühlt haben.\n\n0 bedeutet: gar nicht belastet.\n10 bedeutet: extrem belastet.",
+          "type": "display",
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Please select the number on a scale from 0 to 10 that best describes how distressed you have felt during the past week, including today.\n\n0 means: not distressed at all.\n10 means: extremely distressed."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Lütfen, bugün dâhil olmak üzere geçen hafta boyunca kendinizi ne kadar sıkıntılı hissettiğinizi en iyi anlatan 0 ile 10 arasındaki sayıyı seçin.\n\n0 şu anlama gelir: hiç sıkıntılı değil.\n10 şu anlama gelir: aşırı sıkıntılı."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "distress.score",
+          "text": "Wie stark haben Sie sich in der vergangenen Woche einschließlich heute belastet gefühlt? 0 = gar nicht belastet, 10 = extrem belastet.",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "How distressed have you felt during the past week, including today? 0 = not distressed at all, 10 = extremely distressed."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Bugün dâhil olmak üzere geçen hafta boyunca kendinizi ne kadar sıkıntılı hissettiniz? 0 = hiç sıkıntılı değil, 10 = aşırı sıkıntılı."
+                  }
+                ]
+              }
+            ]
+          },
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-0",
+                "display": "0 - gar nicht belastet"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-1",
+                "display": "1"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-2",
+                "display": "2"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-3",
+                "display": "3"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-4",
+                "display": "4"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-5",
+                "display": "5"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-6",
+                "display": "6"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-7",
+                "display": "7"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-8",
+                "display": "8"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-9",
+                "display": "9"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "distress-10",
+                "display": "10 - extrem belastet"
+              }
+            }
+          ]
+        }
+      ],
+      "_text": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "en"
+              },
+              {
+                "url": "content",
+                "valueString": "3. Distress Thermometer / Emotional distress"
+              }
+            ]
+          },
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "tr"
+              },
+              {
+                "url": "content",
+                "valueString": "3. Distres Termometresi / Ruhsal zorlanma"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "linkId": "social",
+      "text": "4. Psychosoziale und sozialrechtliche Beratung",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "social.intro",
+          "text": "Bitte beantworten Sie zu jedem Thema, ob Sie Information oder Beratung wünschen.",
+          "type": "display",
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Please indicate for each topic whether you would like information or counselling."
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Lütfen her konu için bilgi veya danışmanlık isteyip istemediğinizi belirtin."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "linkId": "social.care-support",
+          "text": "Wünschen Sie sich Information oder Beratung zu Ihrer Versorgung und/oder zur Versorgung Ihrer Kinder oder Angehörigen, zum Beispiel Haushaltshilfe, Pflegeleistungen oder Hilfsmittel?",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Would you like information or counselling about your care and/or the care of your children or relatives, for example household help, care benefits or medical aids?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Kendinizin ve/veya çocuklarınızın ya da yakınlarınızın bakımı hakkında bilgi veya danışmanlık ister misiniz; örneğin ev yardımı, bakım hizmetleri veya yardımcı araçlar?"
+                  }
+                ]
+              }
+            ]
+          },
+          "code": [
+            {
+              "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+              "code": "social-care-support",
+              "display": "Wünschen Sie sich Information oder Beratung zu Ihrer Versorgung und/oder zur Versorgung Ihrer Kinder oder Angehörigen, zum Beispiel Haushaltshilfe, Pflegeleistungen oder Hilfsmittel?"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no-answer",
+                "display": "Keine Angabe"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "social.rehabilitation",
+          "text": "Wünschen Sie sich Information oder Beratung zu Ihren Möglichkeiten der Rehabilitation, zum Beispiel medizinische oder berufliche Rehabilitation?",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Would you like information or counselling about your rehabilitation options, for example medical or vocational rehabilitation?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Rehabilitasyon olanaklarınız hakkında bilgi veya danışmanlık ister misiniz; örneğin tıbbi veya mesleki rehabilitasyon?"
+                  }
+                ]
+              }
+            ]
+          },
+          "code": [
+            {
+              "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+              "code": "social-rehabilitation",
+              "display": "Wünschen Sie sich Information oder Beratung zu Ihren Möglichkeiten der Rehabilitation, zum Beispiel medizinische oder berufliche Rehabilitation?"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no-answer",
+                "display": "Keine Angabe"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "social.financial-situation",
+          "text": "Wünschen Sie sich Information oder Beratung zu Ihrer finanziellen Situation, zum Beispiel Krankengeld, Fahrkosten oder Zuzahlungsbefreiung?",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Would you like information or counselling about your financial situation, for example sick pay, travel costs or exemption from co-payments?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Maddi durumunuz hakkında bilgi veya danışmanlık ister misiniz; örneğin hastalık parası, yol masrafları veya katkı payı muafiyeti?"
+                  }
+                ]
+              }
+            ]
+          },
+          "code": [
+            {
+              "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+              "code": "social-financial-situation",
+              "display": "Wünschen Sie sich Information oder Beratung zu Ihrer finanziellen Situation, zum Beispiel Krankengeld, Fahrkosten oder Zuzahlungsbefreiung?"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no-answer",
+                "display": "Keine Angabe"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "social.work-perspective",
+          "text": "Wünschen Sie sich Information oder Beratung zu Ihrer beruflichen Perspektive, zum Beispiel stufenweise Wiedereingliederung, Rente oder Schwerbehinderung?",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Would you like information or counselling about your work prospects, for example gradual return to work, pension or severe disability status?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Mesleki geleceğiniz hakkında bilgi veya danışmanlık ister misiniz; örneğin kademeli işe dönüş, emeklilik veya ağır engellilik durumu?"
+                  }
+                ]
+              }
+            ]
+          },
+          "code": [
+            {
+              "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+              "code": "social-work-perspective",
+              "display": "Wünschen Sie sich Information oder Beratung zu Ihrer beruflichen Perspektive, zum Beispiel stufenweise Wiedereingliederung, Rente oder Schwerbehinderung?"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no-answer",
+                "display": "Keine Angabe"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "social.legal-protection",
+          "text": "Wünschen Sie sich Information oder Beratung zu Ihrer rechtlichen Absicherung, zum Beispiel Vorsorgevollmacht oder Patientenverfügung?",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Would you like information or counselling about legal safeguards, for example power of attorney or advance directive?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Hukuki güvence konularında bilgi veya danışmanlık ister misiniz; örneğin vekâletname veya hasta vasiyeti?"
+                  }
+                ]
+              }
+            ]
+          },
+          "code": [
+            {
+              "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+              "code": "social-legal-protection",
+              "display": "Wünschen Sie sich Information oder Beratung zu Ihrer rechtlichen Absicherung, zum Beispiel Vorsorgevollmacht oder Patientenverfügung?"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no-answer",
+                "display": "Keine Angabe"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "social.coping",
+          "text": "Wünschen Sie sich Information oder Beratung zum Umgang mit Ihrer Erkrankung, zum Beispiel Krankheitsbewältigung, Ressourcenaktivierung oder Selbsthilfe?",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Would you like information or counselling about coping with your illness, for example coping strategies, activating resources or self-help?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Hastalığınızla başa çıkma konusunda bilgi veya danışmanlık ister misiniz; örneğin hastalıkla baş etme, kaynakları harekete geçirme veya öz yardım?"
+                  }
+                ]
+              }
+            ]
+          },
+          "code": [
+            {
+              "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+              "code": "social-coping",
+              "display": "Wünschen Sie sich Information oder Beratung zum Umgang mit Ihrer Erkrankung, zum Beispiel Krankheitsbewältigung, Ressourcenaktivierung oder Selbsthilfe?"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no-answer",
+                "display": "Keine Angabe"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "social.no-current-need",
+          "text": "Benötigen Sie aktuell keine Information oder Beratung zu diesen Themen?",
+          "type": "choice",
+          "required": false,
+          "_text": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "en"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Do you currently not need information or counselling on these topics?"
+                  }
+                ]
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                "extension": [
+                  {
+                    "url": "lang",
+                    "valueCode": "tr"
+                  },
+                  {
+                    "url": "content",
+                    "valueString": "Şu anda bu konularda bilgi veya danışmanlığa ihtiyacınız yok mu?"
+                  }
+                ]
+              }
+            ]
+          },
+          "code": [
+            {
+              "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+              "code": "social-no-current-need",
+              "display": "Benötigen Sie aktuell keine Information oder Beratung zu diesen Themen?"
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "yes",
+                "display": "Ja"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no",
+                "display": "Nein"
+              }
+            },
+            {
+              "valueCoding": {
+                "system": "https://fbeta.de/fhir/CodeSystem/onko-questionnaire-answer-codes",
+                "code": "no-answer",
+                "display": "Keine Angabe"
+              }
+            }
+          ]
+        }
+      ],
+      "_text": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "en"
+              },
+              {
+                "url": "content",
+                "valueString": "4. Psychosocial and social-law counselling"
+              }
+            ]
+          },
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+            "extension": [
+              {
+                "url": "lang",
+                "valueCode": "tr"
+              },
+              {
+                "url": "content",
+                "valueString": "4. Psikososyal ve sosyal hukuk danışmanlığı"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "language": "de",
+  "text": {
+    "status": "generated",
+    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"de\" xml:lang=\"de\">Questionnaire: Kombinierter Patientenfragebogen - Onkologisches Basisscreening (TX-codiert)</div>"
+  }
+}

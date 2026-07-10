@@ -38,14 +38,47 @@ services:
   mirth-connect:
     profiles:
       - mirth
-    image: nextgenhealthcare/connect:latest
+      - mirth-mllp-test
+    image: nextgenhealthcare/connect:4.5.2
     container_name: mirth-connect
     ports:
       - "8083:8080"
       - "8443:8443"
       - "2575:2575"
+    # Do not override KEYSTORE_STOREPASS/KEYSTORE_KEYPASS for local tests.
+    # The official image initializes them to its default `changeme`; changing
+    # them after the appdata volume exists breaks the HTTPS/API keystore.
     volumes:
       - mirth-appdata:/opt/connect/appdata
+
+  mirth-channel-init:
+    profiles:
+      - mirth-mllp-test
+    image: alpine:3.20
+    container_name: mirth-channel-init
+    depends_on:
+      - mirth-connect
+    volumes:
+      # Directory mount avoids Docker Desktop/WSL single-file bind mount failures.
+      - ./mirth:/mirth:rw
+    environment:
+      MIRTH_URL: https://mirth-connect:8443
+      MIRTH_URLS: https://mirth-connect:8443 http://mirth-connect:8080
+      MIRTH_USER: ${MIRTH_USER:-admin}
+      MIRTH_PASSWORD: ${MIRTH_PASSWORD:-admin}
+      MIRTH_MLLP_HOST: mirth-connect
+      MIRTH_MLLP_PORT: ${MIRTH_MLLP_PORT:-2575}
+      MIRTH_BACKEND_URL: http://backend:8080/api/integration/hl7v2/adt
+      MIRTH_INTEGRATION_SHARED_SECRET: ${MIRTH_INTEGRATION_SHARED_SECRET:-dev-mirth-secret}
+      CHANNEL_TEMPLATE_FILE: /mirth/channel-template/hl7-mllp-to-backend.xml.template
+      CHANNEL_FILE: /mirth/channels/hl7-mllp-to-backend.xml
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache ca-certificates curl grep netcat-openbsd sed
+        /bin/sh /mirth/init-mirth.sh
+    restart: "no"
 
   backend:
     build:
@@ -101,14 +134,14 @@ services:
     container_name: hl7-sample-loader
     working_dir: /work
     volumes:
-      - ./mirth/samples:/samples:ro
-      - ./mirth/send-hl7-http.py:/work/send-hl7-http.py:ro
+      # Directory mount avoids Docker Desktop/WSL single-file bind mount failures.
+      - ./mirth:/mirth:ro
     environment:
       HL7_BACKEND_URL: http://backend:8080/api/integration/hl7v2/adt
       MIRTH_INTEGRATION_SHARED_SECRET: ${MIRTH_INTEGRATION_SHARED_SECRET:-dev-mirth-secret}
-      HL7_SAMPLE_DIR: /samples
+      HL7_SAMPLE_DIR: /mirth/samples
       HL7_SENDER_RETRY_SECONDS: ${HL7_SENDER_RETRY_SECONDS:-240}
-    command: ["python", "/work/send-hl7-http.py"]
+    command: ["python", "/mirth/send-hl7-http.py"]
     depends_on:
       - backend
 
@@ -119,17 +152,19 @@ services:
     container_name: hl7-mllp-sample-sender
     working_dir: /work
     volumes:
-      - ./mirth/samples:/samples:ro
-      - ./mirth/send-hl7-mllp.py:/work/send-hl7-mllp.py:ro
+      # Directory mount avoids Docker Desktop/WSL single-file bind mount failures.
+      - ./mirth:/mirth:ro
     environment:
       MLLP_HOST: mirth-connect
-      MLLP_PORT: 2575
-      HL7_SAMPLE_DIR: /samples
+      MLLP_PORT: ${MIRTH_MLLP_PORT:-2575}
+      HL7_SAMPLE_DIR: /mirth/samples
       HL7_SENDER_RETRY_SECONDS: ${HL7_SENDER_RETRY_SECONDS:-240}
-    command: ["python", "/work/send-hl7-mllp.py"]
+    command: ["python", "/mirth/send-hl7-mllp.py"]
     depends_on:
-      - mirth-connect
-      - backend
+      mirth-channel-init:
+        condition: service_completed_successfully
+      backend:
+        condition: service_started
 
 volumes:
   mirth-appdata:

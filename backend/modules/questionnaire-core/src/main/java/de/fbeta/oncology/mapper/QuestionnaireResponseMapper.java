@@ -69,21 +69,39 @@ public class QuestionnaireResponseMapper {
     return null;
   }
 
-  public QuestionnaireResponse map(ScreeningSession session, Questionnaire questionnaire, Map<String, Object> answers) {
-    log.debug("Mapping answers to QuestionnaireResponse sessionId={} questionnaire={} answerCount={}", session.getId(), FhirService.toReference(questionnaire), answers.size());
+  public QuestionnaireResponse map(
+      ScreeningSession session,
+      Questionnaire questionnaire,
+      Map<String, Object> answers
+  ) {
+    log.debug(
+        "Mapping answers to QuestionnaireResponse sessionId={} questionnaire={} answerCount={}",
+        session.getId(),
+        FhirService.toReference(questionnaire),
+        answers.size()
+    );
+
     Map<String, Questionnaire.QuestionnaireItemComponent> itemByLinkId = new HashMap<>();
-    for (Questionnaire.QuestionnaireItemComponent item : questionnaire.getItem()) itemByLinkId.put(item.getLinkId(), item);
+    indexItems(questionnaire.getItem(), itemByLinkId);
 
     for (String key : answers.keySet()) {
-      if (!itemByLinkId.containsKey(key)) throw ApiException.validation("Unknown answer linkId: " + key);
+      if (!itemByLinkId.containsKey(key)) {
+        throw ApiException.validation("Unknown answer linkId: " + key);
+      }
     }
-    for (Questionnaire.QuestionnaireItemComponent item : questionnaire.getItem()) {
-      if (item.getRequired() && !answers.containsKey(item.getLinkId())) throw ApiException.validation("Required answer missing: " + item.getLinkId());
-    }
+
+    validateRequiredItems(questionnaire.getItem(), answers);
 
     QuestionnaireResponse qr = new QuestionnaireResponse();
     qr.setStatus(QuestionnaireResponse.QuestionnaireResponseStatus.COMPLETED);
-    if (questionnaire.hasUrl()) qr.setQuestionnaire(questionnaire.getUrl() + (questionnaire.hasVersion() ? "|" + questionnaire.getVersion() : ""));
+
+    if (questionnaire.hasUrl()) {
+      qr.setQuestionnaire(
+          questionnaire.getUrl() +
+              (questionnaire.hasVersion() ? "|" + questionnaire.getVersion() : "")
+      );
+    }
+
     qr.setSubject(new Reference(session.getPatientFhirId()));
     qr.setEncounter(new Reference(session.getEncounterFhirId()));
     qr.setAuthored(java.util.Date.from(Instant.now()));
@@ -91,15 +109,82 @@ public class QuestionnaireResponseMapper {
         .setSystem("http://localhost:8080/screening-session")
         .setValue(session.getId().toString()));
 
-    for (Questionnaire.QuestionnaireItemComponent item : questionnaire.getItem()) {
-      if (!answers.containsKey(item.getLinkId())) continue;
-      QuestionnaireResponse.QuestionnaireResponseItemComponent qrItem = qr.addItem();
-      qrItem.setLinkId(item.getLinkId());
-      qrItem.setText(item.getText());
-      qrItem.addAnswer().setValue(toAnswerType(item, answers.get(item.getLinkId())));
-    }
+    addResponseItems(questionnaire.getItem(), qr.getItem(), answers);
+
     log.debug("Mapped QuestionnaireResponse items={} sessionId={}", qr.getItem().size(), session.getId());
     return qr;
+  }
+
+  private void indexItems(
+      List<Questionnaire.QuestionnaireItemComponent> items,
+      Map<String, Questionnaire.QuestionnaireItemComponent> itemByLinkId
+  ) {
+    for (Questionnaire.QuestionnaireItemComponent item : items) {
+      if (item.hasLinkId()) {
+        if (itemByLinkId.put(item.getLinkId(), item) != null) {
+          throw ApiException.validation("Duplicate questionnaire linkId: " + item.getLinkId());
+        }
+      }
+
+      if (item.hasItem()) {
+        indexItems(item.getItem(), itemByLinkId);
+      }
+    }
+  }
+
+  private void validateRequiredItems(
+      List<Questionnaire.QuestionnaireItemComponent> items,
+      Map<String, Object> answers
+  ) {
+    for (Questionnaire.QuestionnaireItemComponent item : items) {
+      if (item.getRequired() && isAnswerable(item) && !answers.containsKey(item.getLinkId())) {
+        throw ApiException.validation("Required answer missing: " + item.getLinkId());
+      }
+
+      if (item.hasItem()) {
+        validateRequiredItems(item.getItem(), answers);
+      }
+    }
+  }
+
+  private boolean isAnswerable(Questionnaire.QuestionnaireItemComponent item) {
+    return item.getType() != Questionnaire.QuestionnaireItemType.GROUP
+        && item.getType() != Questionnaire.QuestionnaireItemType.DISPLAY
+        && item.getType() != Questionnaire.QuestionnaireItemType.NULL;
+  }
+
+  private void addResponseItems(
+      List<Questionnaire.QuestionnaireItemComponent> questionnaireItems,
+      List<QuestionnaireResponse.QuestionnaireResponseItemComponent> responseItems,
+      Map<String, Object> answers
+  ) {
+    for (Questionnaire.QuestionnaireItemComponent questionnaireItem : questionnaireItems) {
+      boolean hasAnswer = answers.containsKey(questionnaireItem.getLinkId());
+      boolean hasChildren = questionnaireItem.hasItem();
+
+      if (!hasAnswer && !hasChildren) {
+        continue;
+      }
+
+      QuestionnaireResponse.QuestionnaireResponseItemComponent responseItem =
+          new QuestionnaireResponse.QuestionnaireResponseItemComponent();
+
+      responseItem.setLinkId(questionnaireItem.getLinkId());
+      responseItem.setText(questionnaireItem.getText());
+
+      if (hasAnswer) {
+        responseItem.addAnswer()
+            .setValue(toAnswerType(questionnaireItem, answers.get(questionnaireItem.getLinkId())));
+      }
+
+      if (hasChildren) {
+        addResponseItems(questionnaireItem.getItem(), responseItem.getItem(), answers);
+      }
+
+      if (responseItem.hasAnswer() || responseItem.hasItem()) {
+        responseItems.add(responseItem);
+      }
+    }
   }
 
   private Type toAnswerType(Questionnaire.QuestionnaireItemComponent item, Object value) {

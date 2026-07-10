@@ -546,3 +546,104 @@ pre {
 .result-action-meta .meta {
   margin: 0;
 }
+
+/* Patient area: deliberately simple and visually separate from the staff workflow. */
+.patient-shell {
+  min-height: 100vh;
+  background: #eef4f8;
+  border-top: 8px solid #0f3b57;
+}
+
+.patient-topbar {
+  position: static;
+  background: #ffffff;
+  border-bottom: 1px solid #c9d7e1;
+  box-shadow: 0 2px 10px rgba(15, 35, 50, 0.06);
+  backdrop-filter: none;
+}
+
+.patient-brand {
+  pointer-events: none;
+}
+
+.patient-brand-mark {
+  background: #0f3b57;
+  box-shadow: none;
+}
+
+.patient-topbar .brand-title {
+  color: #0f2f46;
+}
+
+.patient-topbar .brand-subtitle {
+  color: #526677;
+}
+
+.patient-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid #b7c9d5;
+  border-radius: 999px;
+  background: #e7f0f6;
+  color: #0f3b57;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.patient-container {
+  width: min(100%, 980px);
+  padding-top: clamp(22px, 4vw, 44px);
+}
+
+.patient-shell .card {
+  background: #ffffff;
+  border-color: #c9d7e1;
+  box-shadow: 0 10px 26px rgba(15, 45, 65, 0.08);
+}
+
+.patient-shell .patient-form-intro {
+  border-top: 6px solid #0f3b57;
+}
+
+.patient-shell .kicker {
+  background: #e7f0f6;
+  color: #0f3b57;
+}
+
+.patient-notice {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid #c9d7e1;
+  border-left: 5px solid #0f3b57;
+  border-radius: 12px;
+  background: #f7fafc;
+  color: #26384d;
+}
+
+.patient-notice strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #0f2f46;
+}
+
+.patient-shell .lforms-container {
+  border-color: #c9d7e1;
+}
+
+.patient-shell .status-icon {
+  background: #e7f0f6;
+  color: #0f3b57;
+}
+
+@media (max-width: 720px) {
+  .patient-topbar {
+    gap: 10px;
+  }
+
+  .patient-mode-badge {
+    align-self: flex-start;
+  }
+}

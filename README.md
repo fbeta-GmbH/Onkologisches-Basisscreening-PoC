@@ -260,9 +260,8 @@ Optionale Funktionen liegen hinter Compose-Profilen.
 | Basisanwendung                             | `docker compose up --build`                                           |
 | Basis + ISiK-orientierter Dokumentenserver | `docker compose --profile isik up --build`                            |
 | Basis + Mirth/NextGen Connect              | `docker compose --profile mirth up --build`                           |
-| HL7-HTTP-Beispielsendecontainer            | `docker compose --profile mirth-test up --build`                      |
-| Mirth + HL7-HTTP-Beispielsendecontainer    | `docker compose --profile mirth --profile mirth-test up --build`      |
-| Mirth + MLLP-Beispielsendecontainer        | `docker compose --profile mirth --profile mirth-mllp-test up --build` |
+| HL7 direkt per Python ins Backend          | `docker compose --profile mirth-test up --build`                      |
+| HL7 über Mirth/MLLP inklusive Auto-Channel | `docker compose --profile mirth-mllp-test up --build`                 |
 | ePA-Wrapper                                | `docker compose --profile epa up --build`                             |
 | Alles auf einmal                           | `docker compose --profile "*" up --build`                             |
 
@@ -450,30 +449,12 @@ ISIK_DOCUMENT_TITLE_PREFIX=Onkologisches Basisscreening
 
 Das HL7-Modul importiert ADT-Nachrichten und mappt ausgewählte `PID`- und `PV1`-Felder auf FHIR `Patient` und `Encounter`.
 
-### 14.1 Direkter HTTP-Test ohne Mirth
+Die Integration ist standardmäßig deaktiviert. Für lokale HL7-Tests in `.env` setzen:
 
-Das ist der einfachste lokale HL7-Test.
-
-```bash
-MIRTH_INTEGRATION_ENABLED=true \
-MIRTH_INTEGRATION_SHARED_SECRET=dev-mirth-secret \
-docker compose up --build
-```
-
-Beispielnachricht senden:
-
-```bash
-curl -X POST http://localhost:8080/api/integration/hl7v2/adt \
-  -H 'Content-Type: text/plain' \
-  -H 'X-Mirth-Secret: dev-mirth-secret' \
-  --data-binary @mirth/samples/adt-a01.hl7
-```
-
-FHIR prüfen:
-
-```bash
-curl 'http://localhost:8081/fhir/Patient?identifier=https://example.org/kis/patient-id|P123456'
-curl 'http://localhost:8081/fhir/Encounter?identifier=https://example.org/kis/encounter-id|FALL123456'
+```env
+MIRTH_INTEGRATION_ENABLED=true
+MIRTH_INTEGRATION_SHARED_SECRET=dev-mirth-secret
+MIRTH_MLLP_PORT=2575
 ```
 
 Gemappte Felder:
@@ -494,18 +475,74 @@ PV1-45  → Encounter.period.end
 
 ---
 
-## 15. Mirth / NextGen Connect
+## 15. Zwei HL7-Testmodi
 
-Mirth starten:
+### 15.1 Modus A: Direkt per Python ins Backend
 
-```bash
-docker compose --profile mirth up --build
+Dieser Modus überspringt Mirth komplett. Er testet nur:
+
+```text
+HL7-Beispieldatei -> Python HTTP Sender -> Backend -> HAPI FHIR
 ```
 
-Mirth UI:
+Start:
+
+```bash
+docker compose --profile mirth-test up --build
+```
+
+Der Container `hl7-sample-loader` sendet automatisch alle Dateien aus:
+
+```text
+mirth/samples/*.hl7
+```
+
+an:
+
+```text
+http://backend:8080/api/integration/hl7v2/adt
+```
+
+Logs:
+
+```bash
+docker compose logs --no-color --timestamps hl7-sample-loader backend
+```
+
+Dieser Modus ist der erste Smoke-Test. Wenn er fehlschlägt, ist das Problem nicht Mirth, sondern Backend-Konfiguration, Secret, Feature-Flag oder FHIR-Server.
+
+### 15.2 Modus B: Über Mirth/MLLP
+
+Dieser Modus testet zusätzlich den MLLP-Transport über Mirth/NextGen Connect:
+
+```text
+HL7-Beispieldatei -> Python MLLP Sender -> Mirth TCP Listener -> Mirth HTTP Sender -> Backend -> HAPI FHIR
+```
+
+Start:
+
+```bash
+docker compose --profile mirth-mllp-test up --build
+```
+
+Dabei passiert automatisch:
+
+```text
+1. mirth-connect startet
+2. mirth-channel-init wartet auf die Mirth REST API
+3. mirth-channel-init rendert den Channel aus mirth/channel-template/hl7-mllp-to-backend.xml.template
+4. mirth-channel-init importiert oder aktualisiert den Channel
+5. mirth-channel-init deployed den Channel
+6. hl7-mllp-sample-sender sendet die Samples per MLLP an Port 2575
+```
+
+Du musst den Channel also nicht mehr manuell in der Web UI anlegen.
+
+Mirth-URLs:
 
 ```text
 http://localhost:8083
+https://localhost:8443
 ```
 
 MLLP-Port:
@@ -514,9 +551,61 @@ MLLP-Port:
 localhost:2575
 ```
 
-Docker Compose gibt den MLLP-Port frei. Damit MLLP tatsächlich funktioniert, muss in Mirth zusätzlich ein Channel vorhanden und deployed sein, der auf Port `2575` lauscht.
+Prüfen, ob Mirth wirklich auf MLLP lauscht:
 
-Für echte KIS-Integrationen müssen mit dem sendenden System mindestens diese Punkte abgestimmt werden:
+```bash
+docker exec -it mirth-connect sh -lc 'netstat -tlnp 2>/dev/null | grep 2575 || ss -tlnp 2>/dev/null | grep 2575 || echo "Port 2575 not listening"'
+```
+
+### 15.3 FHIR-Ergebnis prüfen
+
+Nach beiden Modi:
+
+```bash
+curl 'http://localhost:8081/fhir/Patient?identifier=https://example.org/kis/patient-id|P123456'
+curl 'http://localhost:8081/fhir/Encounter?identifier=https://example.org/kis/encounter-id|FALL123456'
+```
+
+### 15.4 Einzelne HL7-Datei per curl testen
+
+```bash
+curl -X POST http://localhost:8080/api/integration/hl7v2/adt   -H 'Content-Type: text/plain'   -H 'X-Mirth-Secret: dev-mirth-secret'   --data-binary @mirth/samples/adt-a01.hl7
+```
+
+---
+
+## 16. Mirth / NextGen Connect
+
+Der lokale Mirth-Channel ist versioniert und wird im MLLP-Testprofil automatisch importiert/deployed.
+
+Wichtige Dateien:
+
+```text
+mirth/init-mirth.sh
+mirth/channel-template/hl7-mllp-to-backend.xml.template
+mirth/channels/hl7-mllp-to-backend.xml
+mirth/send-hl7-http.py
+mirth/send-hl7-mllp.py
+mirth/samples/*.hl7
+```
+
+Der Channel macht absichtlich kein medizinisches Mapping. Mirth ist hier nur Transport- und Routing-Layer:
+
+```text
+Source:
+  TCP Listener auf 0.0.0.0:${MIRTH_MLLP_PORT:-2575}
+  Transmission Mode: MLLP
+  Data Type: HL7 v2.x
+  ACK: Auto-generate
+
+Destination:
+  HTTP Sender
+  POST http://backend:8080/api/integration/hl7v2/adt
+  Header X-Mirth-Secret: ${MIRTH_INTEGRATION_SHARED_SECRET:-dev-mirth-secret}
+  Body: ${message.rawData}
+```
+
+Für echte KIS-Integrationen müssen mindestens diese Punkte abgestimmt werden:
 
 ```text
 - Nachrichtentypen
@@ -529,42 +618,7 @@ Für echte KIS-Integrationen müssen mit dem sendenden System mindestens diese P
 - Merge-Events wie ADT^A40
 ```
 
----
-
-## 16. HL7-Beispielsendecontainer
-
-### HTTP-Beispielsendecontainer
-
-```bash
-MIRTH_INTEGRATION_ENABLED=true \
-MIRTH_INTEGRATION_SHARED_SECRET=dev-mirth-secret \
-docker compose --profile mirth-test up --build
-```
-
-Der Container `hl7-sample-loader` sendet automatisch alle Dateien aus:
-
-```text
-mirth/samples/*.hl7
-```
-
-an den Backend-Endpunkt.
-
-Logs prüfen:
-
-```bash
-docker compose logs --no-color --timestamps hl7-sample-loader
-docker compose logs --no-color --timestamps backend
-```
-
-### MLLP-Beispielsendecontainer
-
-```bash
-MIRTH_INTEGRATION_ENABLED=true \
-MIRTH_INTEGRATION_SHARED_SECRET=dev-mirth-secret \
-docker compose --profile mirth --profile mirth-mllp-test up --build
-```
-
-Wenn dieser Test mit `Connection refused` fehlschlägt, läuft Mirth zwar, aber es ist kein deployed TCP-Listener-Channel auf Port `2575` verfügbar.
+Mehr Details stehen in `mirth/README.md`.
 
 ---
 
@@ -860,4 +914,47 @@ Dies ist ein modulares Open-Source-MVP für FHIR-basiertes onkologisches Screeni
 Der Basis-Stack läuft lokal mit Docker Compose.
 Optionale Integrationen sind über Module und Compose-Profile getrennt.
 Zuerst die Basis starten, danach HL7/Mirth, ISiK, PDF oder ePA gezielt aktivieren.
+```
+
+
+### Mirth Keystore Hinweis
+
+Für lokale Tests keine `MIRTH_KEYSTORE_STOREPASS`, `MIRTH_KEYSTORE_KEYPASS`, `KEYSTORE_STOREPASS` oder `KEYSTORE_KEYPASS` Werte setzen. Ein bestehendes `mirth-appdata` Volume enthält einen Keystore, der mit genau den damals aktiven Passwörtern geöffnet werden muss. Wenn diese Werte später geändert werden, startet die Mirth Web/API-Schicht nicht mehr.
+
+Bei `Keystore was tampered with, or password was incorrect`:
+
+```bash
+docker compose down -v
+docker compose --profile mirth-mllp-test up --build
+```
+
+
+### Mirth Init hängt bei `Mirth API not ready yet`
+
+Der Init nutzt die Mirth REST API. Standardmäßig wird zuerst HTTPS auf `8443` getestet, danach HTTP auf `8080`. Falls vorher Keystore-Variablen geändert wurden, muss das lokale Mirth-Volume einmal gelöscht werden:
+
+```bash
+docker compose down -v
+docker compose --profile mirth-mllp-test up --build
+```
+
+Danach bei Bedarf prüfen:
+
+```bash
+docker compose logs --no-color --timestamps mirth-connect mirth-channel-init
+```
+
+### Docker Desktop / WSL Bind-Mount-Hinweis
+
+Die Mirth-Hilfscontainer mounten bewusst den kompletten `./mirth` Ordner statt einzelner Dateien. Das vermeidet Docker-Desktop/WSL-Fehler wie:
+
+```text
+error mounting ... to rootfs at "/work/send-hl7-mllp.py": no such file or directory
+```
+
+Wenn so ein Fehler nach einem Update noch auftaucht, alte Container entfernen:
+
+```bash
+docker compose down --remove-orphans
+docker container rm -f mirth-channel-init hl7-mllp-sample-sender hl7-sample-loader 2>/dev/null || true
 ```

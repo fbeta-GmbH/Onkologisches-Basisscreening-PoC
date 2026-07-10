@@ -37,6 +37,10 @@ export function PatientFillFormPage() {
         <span className="kicker">Patientenformular</span>
         <h1>{context.questionnaire?.title ?? 'Onkologisches Basisscreening'}</h1>
         <p className="muted">Bitte füllen Sie das Screening vollständig aus. Pflichtfelder werden im Formular markiert.</p>
+        <div className="patient-notice">
+          <strong>Sie befinden sich im Patientenbereich.</strong>
+          Ihre Eingaben werden erst nach dem Absenden an die Klinik übermittelt.
+        </div>
       </section>
       <LFormsRenderer
         questionnaire={context.questionnaireResource}
