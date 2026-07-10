@@ -18,7 +18,7 @@ Die Anwendung unterstützt folgenden Grundablauf:
 3. Das Backend erstellt eine ScreeningSession und einen Patiententoken.
 4. Der Patient öffnet den Formularlink und beantwortet den Fragebogen.
 5. Das Backend speichert das Ergebnis als FHIR QuestionnaireResponse.
-6. Optionale Module können daraus ein PDF erzeugen, eine DocumentReference veröffentlichen, HL7-ADT-Daten importieren oder Daten an einen ePA-Wrapper übergeben.
+6. Optionale Module können daraus ein PDF erzeugen, eine DocumentReference veröffentlichen, HL7-ADT-Daten importieren, die FHIR-Antwort an Mirth senden oder Daten an einen ePA-Wrapper übergeben.
 ```
 
 Der **FHIR Server ist die medizinische Datenbasis** dieses MVPs. Das Backend verwendet für medizinische Ressourcen keine eigene relationale Datenbank.
@@ -56,6 +56,7 @@ Das Projekt eignet sich damit für lokale Demos, Entwicklung, Architekturvalidie
 - PDF-Berichtserzeugung
 - HL7-v2-ADT-Import
 - Mirth-/NextGen-Connect-Testwerkzeuge
+- Ausgehender FHIR-QuestionnaireResponse-Export an Mirth
 - ISiK-orientierter FHIR-`DocumentReference`-Austausch
 - Experimentelle ePA-Übergabe
 - Demo-/Seed-Endpunkt
@@ -77,6 +78,7 @@ Das Repository ist als modulare Anwendung aufgebaut. Die Module sollen optionale
 | `patient-form-api`          |    🟢 Basis | Öffentliche API für das Patientenformular                         |
 | `pdf-reporting`             | 🧩 Optional | PDF-Erzeugung für abgeschlossene Antworten                        |
 | `integration-hl7-adt`       | 🧩 Optional | HL7-v2-ADT-Import nach FHIR Patient/Encounter                     |
+| `integration-mirth-export`  | 🧩 Optional | FHIR-QuestionnaireResponse per HTTP an Mirth senden               |
 | `integration-isik-document` | 🧩 Optional | Versand erzeugter PDFs als FHIR DocumentReference                 |
 | `integration-epa`           | 🧩 Optional | Übergabe von QuestionnaireResponse-Daten an den ePA-HTTP-Wrapper  |
 | `demo-data`                 |     🧪 Demo | Lokale Demo- und Seed-Endpunkte                                   |
@@ -96,6 +98,7 @@ Das Repository ist als modulare Anwendung aufgebaut. Die Module sollen optionale
   /modules/patient-form-api             öffentliche Patientenformular-API
   /modules/pdf-reporting                optionales PDF-Berichtsmodul
   /modules/integration-hl7-adt          optionaler HL7-v2-ADT-Import
+  /modules/integration-mirth-export     optionaler ausgehender Mirth-FHIR-Export
   /modules/integration-isik-document    optionaler Dokumentenaustausch
   /modules/integration-epa              optionales ePA-Übergabemodul
   /modules/demo-data                    Demo-/Seed-Endpunkte
@@ -146,6 +149,12 @@ KIS oder HL7-Beispieldatei
   → HL7 v2 ADT
   → Backend-Integrationsendpunkt
   → FHIR Patient / Encounter
+
+Mirth-FHIR-Export:
+QuestionnaireResponse
+  → Backend-Exportendpunkt
+  → Mirth HTTP Listener
+  → Mirth Message Browser / spätere Destination
 
 Dokumentenaustausch-Pfad:
 QuestionnaireResponse
@@ -244,6 +253,36 @@ Empfohlener Demo-Ablauf:
 ```
 
 ---
+
+## Mirth-FHIR-Export lokal testen
+
+In `.env` aktivieren:
+
+```env
+MIRTH_EXPORT_ENABLED=true
+MIRTH_EXPORT_URL=http://mirth-connect:8090/fhir/questionnaire-response
+```
+
+Stack inklusive Mirth und automatisch importiertem HTTP-Receiver starten:
+
+```bash
+docker compose --profile mirth up --build
+```
+
+Nach Abschluss eines Screenings erscheint in der Staff-Oberfläche die Aktion **„FHIR an Mirth senden“**. Der Channel **„FHIR QuestionnaireResponse Receiver“** nimmt die Ressource auf Port `8090` entgegen und behält den Nachrichteninhalt im Mirth Message Browser.
+
+Mirth Administrator:
+
+```text
+https://localhost:8443
+```
+
+FHIR-Listener vom Host aus:
+
+```text
+http://localhost:8090/fhir/questionnaire-response
+```
+
 
 ## 8. Docker-Compose-Profile
 

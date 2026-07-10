@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { createEncounter, createScreeningSession, getAppFeatureConfig, getEncounters, getPatient, getPatientQuestionnaireStatuses, getQuestionnaires, getScreeningResponse, getScreeningSession, publishScreeningPdfToIsikDocumentExchange, searchPatients, seedDemoData, uploadQuestionnaire, writeScreeningResponseToEpa } from './staffApi';
+import { createEncounter, createScreeningSession, exportScreeningResponseToMirth, getAppFeatureConfig, getEncounters, getPatient, getPatientQuestionnaireStatuses, getQuestionnaires, getScreeningResponse, getScreeningSession, publishScreeningPdfToIsikDocumentExchange, searchPatients, seedDemoData, uploadQuestionnaire, writeScreeningResponseToEpa } from './staffApi';
 import { getPublicFormContext, submitAnswers, submitQuestionnaireResponse } from './publicApi';
 import type { CreateEncounterRequest, QuestionnaireResponse } from '../types/domain';
 
@@ -15,6 +15,7 @@ export const useScreeningSession = (id: string) => useQuery({ queryKey: ['screen
 export const useScreeningResponse = (id: string) => useQuery({ queryKey: ['screening-response', id], queryFn: () => getScreeningResponse(id) });
 export const useWriteScreeningResponseToEpa = (id: string) => useMutation({ mutationFn: () => writeScreeningResponseToEpa(id) });
 export const usePublishScreeningPdfToIsikDocumentExchange = (id: string) => useMutation({ mutationFn: () => publishScreeningPdfToIsikDocumentExchange(id) });
+export const useExportScreeningResponseToMirth = (id: string) => useMutation({ mutationFn: () => exportScreeningResponseToMirth(id) });
 export const usePublicForm = (token: string) => useQuery({ queryKey: ['public-form', token], queryFn: () => getPublicFormContext(token), retry: false });
 export const useSubmitAnswers = (token: string) => useMutation({ mutationFn: (answers: Record<string, unknown>) => submitAnswers(token, answers) });
 export const useSubmitQuestionnaireResponse = (token: string) => useMutation({ mutationFn: (questionnaireResponse: QuestionnaireResponse) => submitQuestionnaireResponse(token, questionnaireResponse) });

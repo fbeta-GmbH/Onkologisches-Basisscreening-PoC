@@ -538,6 +538,18 @@ pre {
   border-color: transparent;
 }
 
+.result-action-row .result-action.result-action-secondary {
+  background: #ffffff;
+  color: var(--primary);
+  border-color: var(--border-strong);
+}
+
+.result-action-row .result-action.result-action-secondary:hover {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+  border-color: #8bb7c5;
+}
+
 .result-action-meta {
   display: grid;
   gap: 4px;

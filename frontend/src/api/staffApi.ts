@@ -1,6 +1,6 @@
 import { api } from './client';
 import { toLogicalId } from '../utils/fhirId';
-import type { CreateEncounterRequest, CreateScreeningSessionRequest, CreateScreeningSessionResponse, Encounter, Patient, PatientQuestionnaireStatus, Questionnaire, QuestionnaireResponse, ScreeningSession, EpaWriteResponse, IsikDocumentPublishResponse, AppFeatureConfig } from '../types/domain';
+import type { AppFeatureConfig, CreateEncounterRequest, CreateScreeningSessionRequest, CreateScreeningSessionResponse, Encounter, EpaWriteResponse, IsikDocumentPublishResponse, MirthExportResponse, Patient, PatientQuestionnaireStatus, Questionnaire, QuestionnaireResponse, ScreeningSession } from '../types/domain';
 
 
 export async function getAppFeatureConfig(): Promise<AppFeatureConfig> {
@@ -62,6 +62,11 @@ export async function writeScreeningResponseToEpa(id: string): Promise<EpaWriteR
 
 export async function publishScreeningPdfToIsikDocumentExchange(id: string): Promise<IsikDocumentPublishResponse> {
   const res = await api.post(`/staff/screening-sessions/${encodeURIComponent(id)}/publish-isik-document`);
+  return res.data;
+}
+
+export async function exportScreeningResponseToMirth(id: string): Promise<MirthExportResponse> {
+  const res = await api.post(`/staff/screening-sessions/${encodeURIComponent(id)}/export-to-mirth`);
   return res.data;
 }
 

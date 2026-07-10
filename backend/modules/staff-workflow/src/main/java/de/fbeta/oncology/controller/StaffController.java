@@ -87,12 +87,30 @@ public class StaffController {
         getClass().getClassLoader()
     );
 
-    log.debug("Feature config pdfModulePresent={} isikEnabled={} epaEnabled={} mirthEnabled={}", pdfModulePresent, isikConfigured && isikModulePresent, epaConfigured && epaModulePresent, mirthConfigured && mirthModulePresent);
+    AppProperties.MirthExport mirthExport = properties.getMirthExport();
+    boolean mirthExportConfigured = mirthExport != null
+        && mirthExport.isEnabled()
+        && mirthExport.getEndpointUrl() != null
+        && !mirthExport.getEndpointUrl().isBlank();
+    boolean mirthExportModulePresent = ClassUtils.isPresent(
+        "de.fbeta.oncology.mirth.MirthQuestionnaireResponseExportService",
+        getClass().getClassLoader()
+    );
+
+    log.debug(
+        "Feature config pdfModulePresent={} isikEnabled={} epaEnabled={} mirthImportEnabled={} mirthExportEnabled={}",
+        pdfModulePresent,
+        isikConfigured && isikModulePresent,
+        epaConfigured && epaModulePresent,
+        mirthConfigured && mirthModulePresent,
+        mirthExportConfigured && mirthExportModulePresent
+    );
     return new AppFeatureConfigDto(
         pdfModulePresent,
         isikConfigured && isikModulePresent,
         epaConfigured && epaModulePresent,
-        mirthConfigured && mirthModulePresent
+        mirthConfigured && mirthModulePresent,
+        mirthExportConfigured && mirthExportModulePresent
     );
   }
 

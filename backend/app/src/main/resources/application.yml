@@ -27,6 +27,12 @@ app:
     encounter-identifier-system: ${MIRTH_ENCOUNTER_IDENTIFIER_SYSTEM:https://example.org/kis/encounter-id}
     default-assigning-authority: ${MIRTH_DEFAULT_ASSIGNING_AUTHORITY:KIS}
 
+  mirth-export:
+    enabled: ${MIRTH_EXPORT_ENABLED:false}
+    endpoint-url: ${MIRTH_EXPORT_URL:}
+    connect-timeout-seconds: ${MIRTH_EXPORT_CONNECT_TIMEOUT_SECONDS:5}
+    read-timeout-seconds: ${MIRTH_EXPORT_READ_TIMEOUT_SECONDS:15}
+
 
 logging:
   level:

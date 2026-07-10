@@ -12,6 +12,7 @@ public class AppProperties {
   private Epa epa = new Epa();
   private IsikDocumentExchange isikDocumentExchange = new IsikDocumentExchange();
   private MirthIntegration mirthIntegration = new MirthIntegration();
+  private MirthExport mirthExport = new MirthExport();
 
   public String getFhirServerBaseUrl() { return fhirServerBaseUrl; }
   public void setFhirServerBaseUrl(String fhirServerBaseUrl) { this.fhirServerBaseUrl = fhirServerBaseUrl; }
@@ -25,6 +26,8 @@ public class AppProperties {
   public void setIsikDocumentExchange(IsikDocumentExchange isikDocumentExchange) { this.isikDocumentExchange = isikDocumentExchange; }
   public MirthIntegration getMirthIntegration() { return mirthIntegration; }
   public void setMirthIntegration(MirthIntegration mirthIntegration) { this.mirthIntegration = mirthIntegration; }
+  public MirthExport getMirthExport() { return mirthExport; }
+  public void setMirthExport(MirthExport mirthExport) { this.mirthExport = mirthExport; }
 
   public static class MirthIntegration {
     private boolean enabled = false;
@@ -43,6 +46,22 @@ public class AppProperties {
     public void setEncounterIdentifierSystem(String encounterIdentifierSystem) { this.encounterIdentifierSystem = encounterIdentifierSystem; }
     public String getDefaultAssigningAuthority() { return defaultAssigningAuthority; }
     public void setDefaultAssigningAuthority(String defaultAssigningAuthority) { this.defaultAssigningAuthority = defaultAssigningAuthority; }
+  }
+
+  public static class MirthExport {
+    private boolean enabled = false;
+    private String endpointUrl = "";
+    private int connectTimeoutSeconds = 5;
+    private int readTimeoutSeconds = 15;
+
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    public String getEndpointUrl() { return endpointUrl; }
+    public void setEndpointUrl(String endpointUrl) { this.endpointUrl = endpointUrl; }
+    public int getConnectTimeoutSeconds() { return connectTimeoutSeconds; }
+    public void setConnectTimeoutSeconds(int connectTimeoutSeconds) { this.connectTimeoutSeconds = connectTimeoutSeconds; }
+    public int getReadTimeoutSeconds() { return readTimeoutSeconds; }
+    public void setReadTimeoutSeconds(int readTimeoutSeconds) { this.readTimeoutSeconds = readTimeoutSeconds; }
   }
 
   public static class Epa {

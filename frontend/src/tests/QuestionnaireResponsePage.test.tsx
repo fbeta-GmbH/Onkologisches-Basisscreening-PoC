@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { QuestionnaireResponsePage } from '../features/staff/QuestionnaireResponsePage';
 
 vi.mock('../api/hooks', () => ({
-  useAppFeatureConfig: () => ({ isLoading: false, data: { pdfReportingEnabled: true, isikDocumentExchangeEnabled: true, epaExportEnabled: true, mirthIntegrationEnabled: false } }),
+  useAppFeatureConfig: () => ({ isLoading: false, data: { pdfReportingEnabled: true, isikDocumentExchangeEnabled: true, epaExportEnabled: true, mirthIntegrationEnabled: false, mirthExportEnabled: false } }),
   useWriteScreeningResponseToEpa: () => ({
     mutate: vi.fn(),
     isPending: false,
@@ -12,6 +12,12 @@ vi.mock('../api/hooks', () => ({
     isError: false
   }),
   usePublishScreeningPdfToIsikDocumentExchange: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+    data: undefined,
+    isError: false
+  }),
+  useExportScreeningResponseToMirth: () => ({
     mutate: vi.fn(),
     isPending: false,
     data: undefined,

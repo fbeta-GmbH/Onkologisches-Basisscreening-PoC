@@ -7,11 +7,15 @@ MIRTH_USER="${MIRTH_USER:-admin}"
 MIRTH_PASSWORD="${MIRTH_PASSWORD:-admin}"
 MIRTH_MLLP_HOST="${MIRTH_MLLP_HOST:-mirth-connect}"
 MIRTH_MLLP_PORT="${MIRTH_MLLP_PORT:-2575}"
+MIRTH_HTTP_PORT="${MIRTH_HTTP_PORT:-8090}"
 MIRTH_BACKEND_URL="${MIRTH_BACKEND_URL:-http://backend:8080/api/integration/hl7v2/adt}"
 MIRTH_INTEGRATION_SHARED_SECRET="${MIRTH_INTEGRATION_SHARED_SECRET:-dev-mirth-secret}"
 CHANNEL_TEMPLATE_FILE="${CHANNEL_TEMPLATE_FILE:-/mirth/channel-template/hl7-mllp-to-backend.xml.template}"
 CHANNEL_FILE="${CHANNEL_FILE:-/mirth/channels/hl7-mllp-to-backend.xml}"
-RENDERED_CHANNEL_FILE="/tmp/hl7-mllp-to-backend.xml"
+RENDERED_CHANNEL_FILE="${RENDERED_CHANNEL_FILE:-/tmp/hl7-mllp-to-backend.xml}"
+WAIT_HOST="${WAIT_HOST:-$MIRTH_MLLP_HOST}"
+WAIT_PORT="${WAIT_PORT:-$MIRTH_MLLP_PORT}"
+WAIT_LABEL="${WAIT_LABEL:-channel listener}"
 COOKIE_JAR="/tmp/mirth-cookies.txt"
 MIRTH_ACTIVE_URL=""
 CHANNEL_ID=""
@@ -34,11 +38,13 @@ render_channel() {
     backend_url="$(sed_escape "$(xml_escape "$MIRTH_BACKEND_URL")")"
     shared_secret="$(sed_escape "$(xml_escape "$MIRTH_INTEGRATION_SHARED_SECRET")")"
     mllp_port="$(sed_escape "$(xml_escape "$MIRTH_MLLP_PORT")")"
+    http_port="$(sed_escape "$(xml_escape "$MIRTH_HTTP_PORT")")"
 
     sed \
       -e "s|{{MIRTH_BACKEND_URL}}|$backend_url|g" \
       -e "s|{{MIRTH_INTEGRATION_SHARED_SECRET}}|$shared_secret|g" \
       -e "s|{{MIRTH_MLLP_PORT}}|$mllp_port|g" \
+      -e "s|{{MIRTH_HTTP_PORT}}|$http_port|g" \
       "$CHANNEL_TEMPLATE_FILE" > "$RENDERED_CHANNEL_FILE"
   elif [ -f "$CHANNEL_FILE" ]; then
     echo "Using channel file: $CHANNEL_FILE"
@@ -246,20 +252,20 @@ deploy_channel() {
   exit 1
 }
 
-wait_for_mllp_listener() {
-  echo "Waiting for MLLP listener on $MIRTH_MLLP_HOST:$MIRTH_MLLP_PORT"
+wait_for_listener() {
+  echo "Waiting for $WAIT_LABEL on $WAIT_HOST:$WAIT_PORT"
   for i in $(seq 1 90); do
-    if nc -z "$MIRTH_MLLP_HOST" "$MIRTH_MLLP_PORT" 2>/dev/null; then
-      echo "MLLP listener is up on $MIRTH_MLLP_HOST:$MIRTH_MLLP_PORT"
+    if nc -z "$WAIT_HOST" "$WAIT_PORT" 2>/dev/null; then
+      echo "$WAIT_LABEL is up on $WAIT_HOST:$WAIT_PORT"
       return 0
     fi
 
-    echo "MLLP listener not ready yet, retry $i/90"
+    echo "$WAIT_LABEL not ready yet, retry $i/90"
     sleep 2
   done
 
-  echo "Channel was imported/deployed, but MLLP port $MIRTH_MLLP_PORT is still not reachable."
-  echo "Check logs with: docker compose logs --no-color --timestamps mirth-connect mirth-channel-init"
+  echo "Channel was imported/deployed, but $WAIT_LABEL on port $WAIT_PORT is still not reachable."
+  echo "Check logs with: docker compose logs --no-color --timestamps mirth-connect"
   return 1
 }
 
@@ -267,6 +273,6 @@ render_channel
 wait_and_login_to_mirth_api
 import_or_update_channel
 deploy_channel
-wait_for_mllp_listener
+wait_for_listener
 
 echo "Mirth setup completed successfully."

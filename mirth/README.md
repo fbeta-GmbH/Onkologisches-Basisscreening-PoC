@@ -1,5 +1,47 @@
 # Lokaler HL7-/Mirth-Test
 
+## FHIR QuestionnaireResponse aus dem Backend empfangen
+
+Der ausgehende Screening-Export verwendet einen getrennten Mirth-Channel:
+
+```text
+Backend
+  → HTTP POST application/fhir+json
+  → http://mirth-connect:8090/fhir/questionnaire-response
+  → Channel "FHIR QuestionnaireResponse Receiver"
+  → JavaScript Writer ohne externes Ziel
+```
+
+Der JavaScript Writer bestätigt nur die Verarbeitung. Da der Channel `messageStorageMode=DEVELOPMENT` und `removeContentOnCompletion=false` verwendet, bleiben Raw- und transformierte Nachricht in der Mirth Administrator UI sichtbar.
+
+Aktivieren:
+
+```env
+MIRTH_EXPORT_ENABLED=true
+MIRTH_EXPORT_URL=http://mirth-connect:8090/fhir/questionnaire-response
+```
+
+Start:
+
+```bash
+docker compose --profile mirth up --build
+```
+
+Ports:
+
+```text
+Mirth Admin HTTPS: https://localhost:8443
+FHIR HTTP Listener: http://localhost:8090/fhir/questionnaire-response
+```
+
+Der Channel wird aus folgenden Dateien importiert und deployed:
+
+```text
+mirth/channel-template/fhir-questionnaire-response-receiver.xml.template
+mirth/channels/fhir-questionnaire-response-receiver.xml
+```
+
+
 Die HL7-v2-ADT-Integration ist im Backend per Feature-Flag deaktiviert. Wenn sie aktiv ist, nimmt das Backend rohe ADT-Nachrichten entgegen, mappt ausgewählte `PID`-/`PV1`-Felder auf FHIR `Patient` und `Encounter` und schreibt beides in den lokalen HAPI-FHIR-Server.
 
 Es gibt zwei lokale Testmodi:

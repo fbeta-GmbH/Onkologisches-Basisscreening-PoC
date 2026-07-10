@@ -23,4 +23,5 @@ pdf-reporting              -> fhir-r4-client, screening-core
 integration-isik-document  -> pdf-reporting
 integration-epa            -> fhir-r4-client, screening-core
 integration-hl7-adt        -> fhir-r4-client
+integration-mirth-export    -> fhir-r4-client, screening-core
 ```

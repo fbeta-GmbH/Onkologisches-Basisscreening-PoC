@@ -45,6 +45,7 @@ services:
       - "8083:8080"
       - "8443:8443"
       - "2575:2575"
+      - "127.0.0.1:8090:8090"
     # Do not override KEYSTORE_STOREPASS/KEYSTORE_KEYPASS for local tests.
     # The official image initializes them to its default `changeme`; changing
     # them after the appdata volume exists breaks the HTTPS/API keystore.
@@ -72,6 +73,36 @@ services:
       MIRTH_INTEGRATION_SHARED_SECRET: ${MIRTH_INTEGRATION_SHARED_SECRET:-dev-mirth-secret}
       CHANNEL_TEMPLATE_FILE: /mirth/channel-template/hl7-mllp-to-backend.xml.template
       CHANNEL_FILE: /mirth/channels/hl7-mllp-to-backend.xml
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache ca-certificates curl grep netcat-openbsd sed
+        /bin/sh /mirth/init-mirth.sh
+    restart: "no"
+
+  mirth-export-channel-init:
+    profiles:
+      - mirth
+      - mirth-mllp-test
+    image: alpine:3.20
+    container_name: mirth-export-channel-init
+    depends_on:
+      - mirth-connect
+    volumes:
+      - ./mirth:/mirth:rw
+    environment:
+      MIRTH_URL: https://mirth-connect:8443
+      MIRTH_URLS: https://mirth-connect:8443 http://mirth-connect:8080
+      MIRTH_USER: ${MIRTH_USER:-admin}
+      MIRTH_PASSWORD: ${MIRTH_PASSWORD:-admin}
+      MIRTH_HTTP_PORT: 8090
+      CHANNEL_TEMPLATE_FILE: /mirth/channel-template/fhir-questionnaire-response-receiver.xml.template
+      CHANNEL_FILE: /mirth/channels/fhir-questionnaire-response-receiver.xml
+      RENDERED_CHANNEL_FILE: /tmp/fhir-questionnaire-response-receiver.xml
+      WAIT_HOST: mirth-connect
+      WAIT_PORT: 8090
+      WAIT_LABEL: Mirth FHIR HTTP listener
     entrypoint:
       - /bin/sh
       - -c
@@ -109,6 +140,10 @@ services:
       MIRTH_PATIENT_IDENTIFIER_SYSTEM: ${MIRTH_PATIENT_IDENTIFIER_SYSTEM:-https://example.org/kis/patient-id}
       MIRTH_ENCOUNTER_IDENTIFIER_SYSTEM: ${MIRTH_ENCOUNTER_IDENTIFIER_SYSTEM:-https://example.org/kis/encounter-id}
       MIRTH_DEFAULT_ASSIGNING_AUTHORITY: ${MIRTH_DEFAULT_ASSIGNING_AUTHORITY:-KIS}
+      MIRTH_EXPORT_ENABLED: ${MIRTH_EXPORT_ENABLED:-false}
+      MIRTH_EXPORT_URL: ${MIRTH_EXPORT_URL:-http://mirth-connect:8090/fhir/questionnaire-response}
+      MIRTH_EXPORT_CONNECT_TIMEOUT_SECONDS: ${MIRTH_EXPORT_CONNECT_TIMEOUT_SECONDS:-5}
+      MIRTH_EXPORT_READ_TIMEOUT_SECONDS: ${MIRTH_EXPORT_READ_TIMEOUT_SECONDS:-15}
     depends_on:
       - hapi-fhir-server
 

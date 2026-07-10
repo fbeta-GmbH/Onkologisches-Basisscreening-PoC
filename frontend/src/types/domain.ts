@@ -130,9 +130,17 @@ export interface IsikDocumentPublishResponse {
   documentServerBaseUrl: string;
 }
 
+export interface MirthExportResponse {
+  status: string;
+  message: string;
+  questionnaireResponseFhirId: string;
+  mirthHttpStatus: number;
+}
+
 export interface AppFeatureConfig {
   pdfReportingEnabled: boolean;
   isikDocumentExchangeEnabled: boolean;
   epaExportEnabled: boolean;
   mirthIntegrationEnabled: boolean;
+  mirthExportEnabled: boolean;
 }

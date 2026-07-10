@@ -4,5 +4,6 @@ public record AppFeatureConfigDto(
     boolean pdfReportingEnabled,
     boolean isikDocumentExchangeEnabled,
     boolean epaExportEnabled,
-    boolean mirthIntegrationEnabled
+    boolean mirthIntegrationEnabled,
+    boolean mirthExportEnabled
 ) {}

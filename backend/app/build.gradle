@@ -13,6 +13,7 @@ dependencies {
     // Kundenfähige optionale Produktmodule. Für kundenspezifische Builds nur die gekauften Module einbinden.
     implementation project(':modules:pdf-reporting')
     implementation project(':modules:integration-hl7-adt')
+    implementation project(':modules:integration-mirth-export')
     implementation project(':modules:integration-isik-document')
     implementation project(':modules:integration-epa')
     implementation project(':modules:demo-data')
