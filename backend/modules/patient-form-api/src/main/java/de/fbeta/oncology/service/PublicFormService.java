@@ -74,19 +74,18 @@ public class PublicFormService {
     if (session.getStatus() == ScreeningSessionStatus.COMPLETED) throw ApiException.alreadySubmitted("ScreeningSession already submitted");
 
     Questionnaire questionnaire = fhirService.getQuestionnaire(session.getQuestionnaireFhirId());
-    Map<String, Object> answers;
-    if (answersObject instanceof Map<?, ?> rawAnswers) {
-      log.debug("Using answers object from public form payload");
+    QuestionnaireResponse qr;
+    if (questionnaireResponseObject instanceof Map<?, ?> rawResponse) {
+      log.debug("Mapping typed FHIR QuestionnaireResponse from LHC-Forms");
       @SuppressWarnings("unchecked")
-      Map<String, Object> castAnswers = (Map<String, Object>) rawAnswers;
-      answers = castAnswers;
+      Map<String, Object> submittedResponse = (Map<String, Object>) rawResponse;
+      qr = responseMapper.mapFromFhirResponse(session, questionnaire, submittedResponse);
     } else {
-      log.debug("Extracting answers from questionnaireResponse payload");
+      log.debug("Using legacy answers object from public form payload");
       @SuppressWarnings("unchecked")
-      Map<String, Object> questionnaireResponse = (Map<String, Object>) questionnaireResponseObject;
-      answers = responseMapper.extractAnswers(questionnaireResponse);
+      Map<String, Object> answers = (Map<String, Object>) answersObject;
+      qr = responseMapper.map(session, questionnaire, answers);
     }
-    QuestionnaireResponse qr = responseMapper.map(session, questionnaire, answers);
     String qrId = fhirService.createQuestionnaireResponse(qr);
     sessionService.complete(session, qrId);
     log.info("Submitted public form sessionId={} questionnaireResponse={}", session.getId(), qrId);

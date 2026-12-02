@@ -1,5 +1,7 @@
 package de.fbeta.oncology.mapper;
 
+import ca.uhn.fhir.context.FhirContext;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import de.fbeta.oncology.exception.ApiException;
 import de.fbeta.oncology.fhir.FhirService;
 import de.fbeta.oncology.model.ScreeningSession;
@@ -11,6 +13,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 
@@ -67,6 +72,162 @@ public class QuestionnaireResponseMapper {
       }
     }
     return null;
+  }
+
+  /**
+   * Map a full FHIR R4 QuestionnaireResponse produced by LHC-Forms. Values stay
+   * typed (especially valueCoding), and repeating choice answers are retained.
+   * We rebuild the response from the server-stored Questionnaire so that no
+   * client-supplied patient, encounter, identifier or questionnaire reference
+   * is accepted.
+   */
+  public QuestionnaireResponse mapFromFhirResponse(
+      ScreeningSession session,
+      Questionnaire questionnaire,
+      Map<String, Object> input
+  ) {
+    if (!"QuestionnaireResponse".equals(input.get("resourceType"))) {
+      throw ApiException.validation("resourceType must be QuestionnaireResponse");
+    }
+    QuestionnaireResponse submitted;
+    try {
+      String json = new ObjectMapper().writeValueAsString(input);
+      submitted = (QuestionnaireResponse) FhirContext.forR4Cached()
+          .newJsonParser().parseResource(json);
+    } catch (Exception e) {
+      throw ApiException.validation("Invalid FHIR QuestionnaireResponse JSON");
+    }
+
+    Map<String, Questionnaire.QuestionnaireItemComponent> definitions = new HashMap<>();
+    indexItems(questionnaire.getItem(), definitions);
+    Map<String, List<Type>> submittedAnswers = new HashMap<>();
+    Set<String> seenItems = new HashSet<>();
+    gatherTypedAnswers(submitted.getItem(), definitions, submittedAnswers, seenItems);
+    validateRequiredTypedItems(questionnaire.getItem(), submittedAnswers);
+
+    QuestionnaireResponse result = new QuestionnaireResponse();
+    result.setStatus(QuestionnaireResponse.QuestionnaireResponseStatus.COMPLETED);
+    if (questionnaire.hasUrl()) {
+      result.setQuestionnaire(questionnaire.getUrl()
+          + (questionnaire.hasVersion() ? "|" + questionnaire.getVersion() : ""));
+    }
+    result.setSubject(new Reference(session.getPatientFhirId()));
+    result.setEncounter(new Reference(session.getEncounterFhirId()));
+    result.setAuthored(java.util.Date.from(Instant.now()));
+    result.setIdentifier(new Identifier()
+        .setSystem("http://localhost:8080/screening-session")
+        .setValue(session.getId().toString()));
+    addTypedResponseItems(questionnaire.getItem(), result.getItem(), submittedAnswers);
+    return result;
+  }
+
+  private void gatherTypedAnswers(
+      List<QuestionnaireResponse.QuestionnaireResponseItemComponent> items,
+      Map<String, Questionnaire.QuestionnaireItemComponent> definitions,
+      Map<String, List<Type>> answers,
+      Set<String> seenItems
+  ) {
+    for (QuestionnaireResponse.QuestionnaireResponseItemComponent item : items) {
+      String linkId = item.getLinkId();
+      Questionnaire.QuestionnaireItemComponent definition = definitions.get(linkId);
+      if (definition == null) {
+        throw ApiException.validation("Unknown answer linkId: " + linkId);
+      }
+      if (!seenItems.add(linkId)) {
+        throw ApiException.validation("Duplicate response linkId: " + linkId);
+      }
+      if (item.hasAnswer()) {
+        if (!isAnswerable(definition)) {
+          throw ApiException.validation("Cannot answer display/group item: " + linkId);
+        }
+        if (!definition.getRepeats() && item.getAnswer().size() > 1) {
+          throw ApiException.validation("Multiple answers not allowed for: " + linkId);
+        }
+        List<Type> values = new ArrayList<>();
+        for (QuestionnaireResponse.QuestionnaireResponseItemAnswerComponent answer : item.getAnswer()) {
+          Type value = answer.getValue();
+          validateTypedValue(definition, value);
+          values.add(value.copy());
+          // Answer.item nesting is not used by the bundled questionnaire.
+          if (answer.hasItem()) {
+            throw ApiException.validation("Nested answer items are unsupported: " + linkId);
+          }
+        }
+        answers.put(linkId, values);
+      }
+      gatherTypedAnswers(item.getItem(), definitions, answers, seenItems);
+    }
+  }
+
+  private void validateTypedValue(Questionnaire.QuestionnaireItemComponent item, Type value) {
+    if (value == null) {
+      throw ApiException.validation("Missing answer value for: " + item.getLinkId());
+    }
+    boolean valid = switch (item.getType()) {
+      case CHOICE, OPENCHOICE -> value instanceof Coding || value instanceof StringType;
+      case DECIMAL -> value instanceof DecimalType;
+      case INTEGER -> value instanceof IntegerType;
+      case BOOLEAN -> value instanceof BooleanType;
+      case STRING, TEXT -> value instanceof StringType;
+      case DATE -> value instanceof DateType;
+      case DATETIME -> value instanceof DateTimeType;
+      default -> false;
+    };
+    if (!valid) {
+      throw ApiException.validation("Invalid answer type for " + item.getLinkId());
+    }
+    if (item.hasAnswerOption()) {
+      // For coded choice questions, only accept one of the defined system/code pairs.
+      // Open choices may additionally accept free text.
+      boolean allowed = item.getAnswerOption().stream().anyMatch(option -> {
+        Type expected = option.getValue();
+        if (expected instanceof Coding candidate && value instanceof Coding selected) {
+          return candidate.getSystem().equals(selected.getSystem())
+              && candidate.getCode().equals(selected.getCode());
+        }
+        return expected.equalsDeep(value);
+      });
+      if (!allowed && !(item.getType() == Questionnaire.QuestionnaireItemType.OPENCHOICE
+          && value instanceof StringType)) {
+        throw ApiException.validation("Answer is not in the defined options: " + item.getLinkId());
+      }
+    }
+  }
+
+  private void validateRequiredTypedItems(
+      List<Questionnaire.QuestionnaireItemComponent> items,
+      Map<String, List<Type>> answers
+  ) {
+    for (Questionnaire.QuestionnaireItemComponent item : items) {
+      if (item.getRequired() && isAnswerable(item)
+          && (answers.get(item.getLinkId()) == null || answers.get(item.getLinkId()).isEmpty())) {
+        throw ApiException.validation("Required answer missing: " + item.getLinkId());
+      }
+      validateRequiredTypedItems(item.getItem(), answers);
+    }
+  }
+
+  private void addTypedResponseItems(
+      List<Questionnaire.QuestionnaireItemComponent> definitions,
+      List<QuestionnaireResponse.QuestionnaireResponseItemComponent> output,
+      Map<String, List<Type>> answers
+  ) {
+    for (Questionnaire.QuestionnaireItemComponent definition : definitions) {
+      List<Type> values = answers.get(definition.getLinkId());
+      QuestionnaireResponse.QuestionnaireResponseItemComponent result =
+          new QuestionnaireResponse.QuestionnaireResponseItemComponent();
+      result.setLinkId(definition.getLinkId());
+      result.setText(definition.getText());
+      if (values != null) {
+        for (Type value : values) {
+          result.addAnswer().setValue(value.copy());
+        }
+      }
+      addTypedResponseItems(definition.getItem(), result.getItem(), answers);
+      if (result.hasAnswer() || result.hasItem()) {
+        output.add(result);
+      }
+    }
   }
 
   public QuestionnaireResponse map(

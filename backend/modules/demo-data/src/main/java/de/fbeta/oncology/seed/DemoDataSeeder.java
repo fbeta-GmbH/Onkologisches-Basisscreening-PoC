@@ -1,6 +1,7 @@
 package de.fbeta.oncology.seed;
 
 import de.fbeta.oncology.fhir.FhirService;
+import ca.uhn.fhir.context.FhirContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.hl7.fhir.r4.model.*;
@@ -8,7 +9,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.text.SimpleDateFormat;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
@@ -80,28 +83,26 @@ public class DemoDataSeeder {
   }
 
   private String createBaselineQuestionnaire() {
-    log.debug("Creating baseline questionnaire for demo data");
-    Questionnaire questionnaire = new Questionnaire();
-    questionnaire.setStatus(Enumerations.PublicationStatus.ACTIVE);
-    questionnaire.setTitle("Onkologisches Basisscreening");
-    questionnaire.setVersion("1.0.0");
-    questionnaire.setUrl("http://localhost:8080/fhir/Questionnaire/onkologisches-basisscreening-v1");
-    addItem(questionnaire, "pain-level", "Schmerzlevel 0-10", Questionnaire.QuestionnaireItemType.INTEGER, true);
-    addItem(questionnaire, "fatigue-level", "Fatigue-Level 0-10", Questionnaire.QuestionnaireItemType.INTEGER, true);
-    addItem(questionnaire, "weight-loss", "Ungewollter Gewichtsverlust", Questionnaire.QuestionnaireItemType.BOOLEAN, true);
-    addItem(questionnaire, "appetite-loss", "Appetitverlust", Questionnaire.QuestionnaireItemType.BOOLEAN, true);
-    addItem(questionnaire, "psychological-distress", "Psychische Belastung 0-10", Questionnaire.QuestionnaireItemType.INTEGER, true);
-    addItem(questionnaire, "mobility-limited", "Eingeschränkte Mobilität", Questionnaire.QuestionnaireItemType.BOOLEAN, false);
-    addItem(questionnaire, "assessment-date", "Datum der Einschätzung", Questionnaire.QuestionnaireItemType.DATE, true);
-    addItem(questionnaire, "notes", "Freitext/Anmerkungen", Questionnaire.QuestionnaireItemType.TEXT, false);
-    return fhirService.createQuestionnaire(questionnaire);
+    // Use the same versioned FHIR Questionnaire as the public oBS LHC preview.
+    // The FHIR server assigns a new id; the canonical URL and version are preserved.
+    final String resourcePath = "/questionnaires/onko-basisscreening.json";
+    try (InputStream stream = DemoDataSeeder.class.getResourceAsStream(resourcePath)) {
+      if (stream == null) {
+        throw new IllegalStateException("Bundled oBS Questionnaire not found: " + resourcePath);
+      }
+      String json = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+      Questionnaire questionnaire = (Questionnaire) FhirContext.forR4Cached()
+          .newJsonParser().parseResource(json);
+      questionnaire.setId((String) null);
+      log.info("Seeding oBS Questionnaire version={} canonical={}", questionnaire.getVersion(), questionnaire.getUrl());
+      return fhirService.createQuestionnaire(questionnaire);
+    } catch (IOException e) {
+      throw new IllegalStateException("Could not read bundled oBS Questionnaire", e);
+    }
   }
 
   private Date date(LocalDate localDate) {
     return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
   }
 
-  private void addItem(Questionnaire questionnaire, String linkId, String text, Questionnaire.QuestionnaireItemType type, boolean required) {
-    questionnaire.addItem().setLinkId(linkId).setText(text).setType(type).setRequired(required);
-  }
 }

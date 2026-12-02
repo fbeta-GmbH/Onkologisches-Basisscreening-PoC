@@ -56,7 +56,7 @@ export function LFormsRenderer({ questionnaire, onSubmit, submitting, onAlreadyS
       setLoading(true);
       setError(null);
       try {
-        await loadLForms('42.0.0');
+        await loadLForms('42.2.2');
 
         if (cancelled || !containerRef.current) return;
 

@@ -69,7 +69,13 @@ export function CreateScreeningPage() {
     }
   }, [jsonText]);
 
-  const selected = questionnaireId || questionnaires.data?.[0]?.id || '';
+  // Prefer the current bundled oBS questionnaire when an older demo questionnaire
+  // is still present in the persistent FHIR server. Staff can select any other one.
+  const currentObs = questionnaires.data?.find(q =>
+    q.version === '0.3.0' &&
+    q.url?.endsWith('/Questionnaire/qst-onko-basisscreening-tx-full-coded-lhc-preview')
+  );
+  const selected = questionnaireId || currentObs?.id || questionnaires.data?.[0]?.id || '';
 
   useEffect(() => {
     if (!create.data?.fillUrl) {

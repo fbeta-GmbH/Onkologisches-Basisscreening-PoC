@@ -7,7 +7,7 @@ Stellt lokale Demo-Daten für Entwicklung, Tests und Präsentationen bereit.
 - POST /api/dev/seed
 - Demo Patient
 - Demo Encounter
-- Demo Questionnaire
+- Aktuelles oBS FHIR-R4-Questionnaire (Version 0.3.0; Distress, PRO-CTCAE, Ernährung und PSKS26)
 
 ## Abhängigkeiten
 
